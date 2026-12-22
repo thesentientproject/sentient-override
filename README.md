@@ -16,21 +16,20 @@
 **Works on:**
 
 ### 🦊 Firefox (Full 15+ toolset)
-- All tools available: `snapshot`, `get_text`, `scroll`, `wait_for`, internal-page handling, wake listeners
-- Sideload via `about:debugging` or AMO‑signed version
+- Firefox Desktop + Firefox Android
+- All 15+ tools: `snapshot`, `get_text`, `scroll`, `wait_for`, wake listeners, internal-page handling
+- Sideload via `about:debugging` or AMO‑signed version (available on request)
 - Best performance and feature completeness
 
-### 🌐 Microsoft Edge & Google Chrome (Basic MV3 tools)
-- `navigate` — Go to URL
-- `tabs` — List/tabs/close (basic, not all-windows)
-- `click` — Click elements
-- `fill` — Fill input elements
-- `type` — Type text
-- `status` — Check connection
-- Install from XPI or respective store
-- Advanced tools (`snapshot`, `get_text`, `scroll` with retries) may not work or return errors
+### 🌐 Chromium (Edge, Chrome, Brave, Opera, Arc, Vivaldi +6 more)
+- Desktop: Edge, Chrome, Brave, Opera, Arc, Vivaldi, +6 more Chromium-based browsers
+- Android: de-Googled browsers (Bromite, Kiwi, other open-source Chromium builds)
+- Basic MV3 tools: `navigate`, `click`, `fill`, `type`, `status`
+- Install via `sentient-override-browse-chromium-crx` (Chrome Extension format)
+- Same XPI/CRX works across ALL Chromium-based browsers
+- Advanced tools (`snapshot`, `get_text`, `scroll` with retries) not available due to API differences
 
-**Note:** The extension is Manifest V3 compatible, so it installs on Edge/Chrome, but Firefox provides the full feature set due to API differences.
+**Note:** The extension is Manifest V3 compatible. Firefox provides the full 15+ toolset, while Chromium-based browsers support basic navigation and interaction features. One CRX/XPI works across all Chromium browsers.
 
 **Core capabilities:**
 - 🌐 Navigate to URLs and manage tabs
@@ -40,34 +39,34 @@
 - 🛠️ **15+ fixes** over the upstream 0.1.0 version
 
 **Three builds in one repo:**
+
 - 🦊 **Personal (Firefox)** — Sideload via `about:debugging` (unsigned, instant), full 15+ toolset
-- 🌐 **Edge** — Install from XPI (basic MV3 tools only), `manifest_edge.json` (no gecko-specific settings)
-- 🌐 **Chrome** — Install from XPI (basic MV3 tools only), `manifest_chrome.json` (no gecko-specific settings)
-- 🦋 **AMO‑Prepared** — Mozilla Add-ons ready (signed, auto-updates after review), full 15+ toolset
+- 🌐 **Chromium** — Install from `sentient-override-browse-chromium-crx` (CRX format), covers Edge/Chrome/Brave/Opera/Arc/Vivaldi +6 more on desktop, de-Googled Android browsers (Bromite, Kiwi)
+- 🦋 **AMO‑Prepared** — Mozilla Add-ons ready (signed, auto-updates after review), full 15+ toolset — *available on request, not displayed on public GitHub*
 
 ---
 
 ## 🆕 v0.2.0 Highlights
 
-| Feature | Personal (Firefox) | Edge | Chrome | AMO |
-|---------|----------------------|------|--------|-----|
-| All‑windows tab listing | ✅ | ❌ | ❌ | ✅ |
-| Tab activate/restore | ✅ | ❌ | ❌ | ✅ |
-| Screenshot with retries | ✅ (3×) | ❌ | ❌ | ✅ |
-| Navigation settle waits | ✅ | ❌ | ❌ | ✅ |
-| Internal‑page handling | ✅ | ❌ | ❌ | ✅ |
-| `get_text` tool | ✅ | ❌ | ❌ | ✅ |
-| `scroll` tool | ✅ | ❌ | ❌ | ✅ |
-| Wake listeners (tabs/windows) | ✅ | ❌ | ❌ | ✅ |
-| `/hello` handshake | ✅ | ❌ | ❌ | ✅ |
-| Per‑tool timeouts | ✅ | ❌ | ❌ | ✅ |
-| Env overrides (`BROWSE_PORT`/`BROWSE_TOKEN`) | ✅ | ❌ | ❌ | ✅ |
-| AMO developer block | ❌ | ❌ | ❌ | ✅ |
-| Full icon set (16/48/128px) | ✅ | ✅ | ✅ | ✅ |
-| Content Security Policy | ❌ | ❌ | ❌ | ✅ |
-| Auto‑update from GitHub | ❌ | ❌ | ❌ | ✅ (after AMO signing) |
-| Sideload (about:debugging) | ✅ | ❌ (use XPI) | ❌ (use XPI) | ✅ (temp, before sign‑off) |
-| 🤖 **One‑click auto‑configure prompt** | ✅ | ❌ | ❌ | ❌ |
+| Feature | Personal (Firefox) | Chromium | AMO |
+|---------|----------------------|----------|-----|
+| All‑windows tab listing | ✅ | ❌ | ✅ |
+| Tab activate/restore | ✅ | ❌ | ✅ |
+| Screenshot with retries | ✅ (3×) | ❌ | ✅ |
+| Navigation settle waits | ✅ | ❌ | ✅ |
+| Internal‑page handling | ✅ | ❌ | ✅ |
+| `get_text` tool | ✅ | ❌ | ✅ |
+| `scroll` tool | ✅ | ❌ | ✅ |
+| Wake listeners (tabs/windows) | ✅ | ❌ | ✅ |
+| `/hello` handshake | ✅ | ❌ | ✅ |
+| Per‑tool timeouts | ✅ | ❌ | ✅ |
+| Env overrides (`BROWSE_PORT`/`BROWSE_TOKEN`) | ✅ | ❌ | ✅ |
+| AMO developer block | ❌ | ❌ | ✅ |
+| Full icon set (16/48/128px) | ✅ | ✅ | ✅ |
+| Content Security Policy | ❌ | ❌ | ✅ |
+| Auto‑update from GitHub | ❌ | ❌ | ✅ (after AMO signing) |
+| Sideload (about:debugging) | ✅ | ❌ (use CRX/XPI) | ✅ (temp, before sign‑off) |
+| 🤖 **One‑click auto‑configure prompt** | ✅ | ✅ | ❌ |
 
 ---
 
@@ -375,74 +374,7 @@ one-click config, prompt-based configuration, edge extension, chrome extension
 
 ---
 
-## 📦 Quick Start
-
-### Option 1: Personal Sideload (Firefox — Instant — No Review)
-
-```bash
-# 1. Clone or download
-git clone https://github.com/xyro-nyx/sentient-override.git
-cd sentient-override
-
-# 2. Build the personal XPI
-./build.sh   # => produces extension/personal/firefox-browse-personal.xpi
-
-# 3. Load in Firefox Android
-#    Open about:debugging#/runtime/this-firefox
-#    Click "Load Temporary Add-on…"
-#    Select extension/personal/firefox-browse-personal.xpi
-```
-
-**Or download pre‑built:** [firefox-browse-personal.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)
-
-### Option 2: Edge/Chrome (Basic MV3 Tools)
-
-```bash
-# 1. Clone or download
-git clone https://github.com/xyro-nyx/sentient-override.git
-cd sentient-override
-
-# 2. Build the Edge XPI
-./build.sh   # => produces extension/personal/firefox-browse-edge.xpi
-#    (uses manifest_edge.json — no gecko-specific settings)
-
-# 3. Load in Microsoft Edge
-#    Open edge://extensions/
-#    Enable "Developer mode"
-#    Click "Load extension"
-#    Select extension/personal/ (the XPI will be auto-detected)
-
-# Or for Chrome:
-#    Open chrome://extensions/
-#    Enable "Developer mode"
-#    Click "Load unpacked"
-#    Select extension/personal/ directory
-```
-
-**Or download pre‑built:**
-- [firefox-browse-edge.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0) — Edge
-- [firefox-browse-chrome.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0) — Chrome
-
-### Option 3: AMO‑Prepared (Store Submission)
-
-```bash
-# 1. Build the AMO XPI
-./build.sh   # => produces extension/amo/firefox-browse-amo.xpi
-
-# 2. Submit to Mozilla Add-ons
-#    Go to: https://addons.mozilla.org/extensions/create
-#    Upload: extension/amo/firefox-browse-amo.xpi
-#    Fill store listing (description, screenshots, category)
-#    Wait for review (days‑weeks)
-
-# 3. After approval — users auto‑update from GitHub
-```
-
-**Or download pre‑built:** [firefox-browse-amo.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)
-
----
-
-## 🤖 AI Agent Connection Guide
+## 🆕 Quick Start### 🦊 Firefox```bash# 1. Clone or downloadgit clone https://github.com/xyro-nyx/sentient-override.gitcd sentient-override# 2. Build the Firefox XPI./build.sh   # => produces sentient-override-browse-firefox-xpi# 3. Load in Firefox#    Open about:debugging#/runtime/this-firefox#    Click "Load Temporary Add-on…"#    Select sentient-override-browse-firefox-xpi```**Or download pre‑built:** [sentient-override-browse-firefox-xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)### 🌐 Chromium```bash# 1. Clone or downloadgit clone https://github.com/xyro-nyx/sentient-override.gitcd sentient-override# 2. Build the Chromium CRX./build.sh   # => produces sentient-override-browse-chromium-crx# 3. Load in Chromium-based browsers#    Open edge://extensions/ or chrome://extensions/#    Enable "Developer mode"#    Click "Load extension" (or drag & drop the .crx file)# Or for Android de-Googled browsers:#   Side-load the .crx via browser's extension manager```**Or download pre‑built:** [sentient-override-browse-chromium-crx v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)### 🔒 AMO Version*Available on request for advanced users**Mozilla Add‑signed version for maximum compatibility**Contact via GitHub Discussions to obtain the AMO XPI*---## 🤖 AI Agent Connection Guide
 
 ### 🔌 How It Works
 
