@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>browse for Firefox — settings</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #4f46e5;
+      --ok: #16794a;
+      --err: #b42318;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #151518;
+        --card: #1f1f23;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #33333a;
+        --accent: #818cf8;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 40px 20px;
+    }
+    main { max-width: 620px; margin: 0 auto; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .mark {
+      width: 40px; height: 40px; border-radius: 11px; flex: none;
+      background: linear-gradient(145deg, var(--accent), #a855f7);
+      display: grid; place-items: center; color: white; font-weight: 700; font-size: 18px;
+    }
+    h1 { font-size: 19px; margin: 0; letter-spacing: -0.2px; }
+    .sub { color: var(--muted); margin: 2px 0 0; font-size: 13px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px 24px; margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 16px; }
+    label { display: block; font-weight: 600; margin: 16px 0 6px; }
+    label:first-of-type { margin-top: 0; }
+    input {
+      width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 5px 0 0; }
+    .row { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+    button {
+      background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+      padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.06); }
+    #saved { font-size: 13px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .steps { margin: 0; padding-left: 20px; color: var(--muted); }
+    .steps li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="mark">b</div>
+      <div>
+        <h1>browse for Firefox</h1>
+        <p class="sub">Let an MCP client drive your tabs — Firefox &amp; Zen</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Companion connection</h2>
+      <label for="port">Port</label>
+      <input id="port" type="number" min="1" max="65535">
+      <p class="hint">Must match <code>config.json</code> next to <code>server/server.js</code>.</p>
+
+      <label for="token">Token</label>
+      <input id="token" type="text" autocomplete="off" spellcheck="false">
+      <p class="hint">Printed when you start the companion with <code>bun server/server.js</code>.</p>
+
+      <div class="row">
+        <button id="save">Save</button>
+        <button id="test" type="button">Test connection</button>
+        <span id="saved"></span>
+      </div>
+      <p class="hint" id="test-result"></p>
+    </section>
+
+    <section class="card">
+      <h2>Setup</h2>
+      <ol class="steps">
+        <li>Run <code>bun server/server.js</code> from the project folder.</li>
+        <li>Add the printed MCP config to your agent.</li>
+        <li>The add-on connects automatically — no pairing needed.</li>
+      </ol>
+    </section>
+
+    <section class="card" style="margin-top: 24px;">
+      <h2>Support the project</h2>
+      <p>If this extension helps you, consider a donation:</p>
+      <div class="row">
+        <button id="ko-fi" target="_blank" rel="noopener noreferrer">
+          <span style="color: #fff;">Buy me a coffee</span>
+        </button>
+        <a href="https://github.com/sponsors/your-github-username" target="_blank" rel="noopener noreferrer">
+          <span style="color: #fff;">GitHub Sponsors</span>
+        </a>
+      </div>
+      <p class="hint" style="margin-top: 12px; font-size: 12px;">
+        Donations help cover the GitHub repository and OpenCode costs.
+      </p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+# Sentient Browse v0.2.0
+
+[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/firefox-browse?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/firefox-browse?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse/network/members)
+[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/firefox-browse?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse/watchers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![Twitter: @xyro_nyx](https://img.shields.io/twitter/follow/xyro_nyx?style=for-the-badge&label=Follow&color=1da1f)](https://twitter.com/xyro_nyx)
+[![Mozilla AMO](https://img.shields.io/badge/AMO-Prepared-brightgreen?style=for-the-badge&label=Mozilla%20AMO&color=ff6b6b)](https://addons.mozilla.org/)
+
+---
+
+## 📖 Quick Overview
+
+**Sentient Browse** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. It's the bridge between AI agents (OpenCode, Claude Code, Cline) and your Firefox browser.
+
+**Works on:** Firefox Android, Firefox Desktop, Edge, Chrome (Manifest V3 compatible)
+
+**Core capabilities:**
+- 🌐 Navigate to URLs and manage tabs
+- 🖱️ Click elements, fill forms, type text
+- 📸 Screenshot tab areas, read below-fold text
+- 📜 Scroll, wait for content, interact with internal pages
+- 🛠️ **15+ fixes** over the upstream 0.1.0 version
+
+**Two builds in one repo:**
+- 🦊 **Personal** — Sideload via `about:debugging` (unsigned, instant)
+- 🦋 **AMO‑Prepared** — Mozilla Add-ons ready (signed, auto-updates after review)
+
+---
+
+## 🆕 v0.2.0 Highlights
+
+| Feature | Personal | AMO |
+|---------|----------|-----|
+| All‑windows tab listing | ✅ | ✅ |
+| Tab activate/restore | ✅ | ✅ |
+| Screenshot with retries | ✅ (3×) | ✅ (3×) |
+| Navigation settle waits | ✅ | ✅ |
+| Internal‑page handling | ✅ | ✅ |
+| `get_text` tool | ✅ | ✅ |
+| `scroll` tool | ✅ | ✅ |
+| Wake listeners (tabs/windows) | ✅ | ✅ |
+| `/hello` handshake | ✅ | ✅ |
+| Per‑tool timeouts | ✅ | ✅ |
+| Env overrides (`BROWSE_PORT`/`BROWSE_TOKEN`) | ✅ | ✅ |
+| AMO developer block | ❌ | ✅ |
+| Full icon set (16/48/128px) | ✅ | ✅ |
+| Content Security Policy | ❌ | ✅ |
+| Auto‑update from GitHub | ❌ | ✅ (after AMO signing) |
+| Sideload (about:debugging) | ✅ | ✅ (temp, before sign‑off) |
+
+---
+
+## 📦 Quick Start
+
+### Option 1: Personal Sideload (Instant — No Review)
+
+```bash
+# 1. Clone or download
+git clone https://github.com/xyro-nyx/firefox-browse.git
+cd firefox-browse
+
+# 2. Build the personal XPI
+./build.sh   # => produces extension/personal/firefox-browse.xpi
+
+# 3. Load in Firefox Android
+#    Open about:debugging#/runtime/this-firefox
+#    Click "Load Temporary Add-on…"
+#    Select extension/personal/firefox-browse.xpi
+```
+
+**Or download pre‑built:** [firefox-browse-custom.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse/releases/tag/v0.2.0)
+
+### Option 2: AMO‑Prepared (Store Submission)
+
+```bash
+# 1. Build the AMO XPI
+./build.sh   # => produces extension/amo/firefox-browse-amo.xpi
+
+# 2. Submit to Mozilla Add-ons
+#    Go to: https://addons.mozilla.org/extensions/create
+#    Upload: extension/amo/firefox-browse-amo.xpi
+#    Fill store listing (description, screenshots, category)
+#    Wait for review (days‑weeks)
+
+# 3. After approval — users auto‑update from GitHub
+```
+
+**Or download pre‑built:** [firefox-browse-amo.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse/releases/tag/v0.2.0)
+
+---
+
+## 🤖 AI Agent Connection Guide
+
+### 🔌 How It Works
+
+```mermaid
+graph TD
+    A[AI Agent (OpenCode/Claude Code/Cline)] -->|MCP Protocol| B[Extension Background Script]
+    B -->|HTTP Long‑Polling| C[Companion Server (bun server/server.js)]
+    C -->|Loopback 127.0.0.1| D[Firefox Browser]
+    D -->|WebExtension APIs| B
+```
+
+1. **Start the companion:** `bun server/server.js` (default port 19989, token `browse-firefox-local`)
+2. **Agent sends MCP commands** (navigate, click, screenshot, etc.) via HTTP POST/GET
+3. **Extension executes** the action in Firefox via WebExtension APIs
+4. **Extension returns results** (screenshot PNG, text, status, etc.)
+
+### 🐍 Integration Examples
+
+#### OpenCode
+
+```bash
+# Add the MCP server globally
+opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse/server/server.js
+
+# Or paste into ~/.config/opencode/opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "firefox-browse": {
+        "type": "local",
+        "command": ["bun", "/absolute/path/to/firefox-browse/server/server.js"]
+      }
+    }
+  }
+}
+```
+
+#### Claude Code
+
+```jsonc
+"mcpServers": {
+  "firefox-browse": {
+    "command": "bun /path/to/firefox-browse/server/server.js",
+    "env": {
+      "BROWSE_PORT": "19989",
+      "BROWSE_TOKEN": "browse-firefox-local"
+    }
+  }
+}
+```
+
+#### Custom MCP Client (Node.js)
+
+```javascript
+const fetch = require('node-fetch');
+
+async function sendCommand(command, params = {}) {
+  const port = params.port || 19989;
+  const token = params.token || 'browse-firefox-local';
+  
+  const response = await fetch(`http://127.0.0.1:${port}/${command}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  
+  return await response.json();
+}
+
+// Example: Navigate to a URL
+const result = await sendCommand('navigate', {
+  url: 'https://example.com',
+});
+console.log('Navigation result:', result);
+```
+
+---
+
+## 🛠️ Available Tools (15+)
+
+| Tool | Description | Example Command |
+|------|-------------|-----------------|
+| `status` | Check connection, capabilities, queue | `{"tool": "status", "params": {}}` |
+| `tabs` | List, new, close, activate, restore tabs | `{"tool": "tabs", "params": {"action": "list"}}` |
+| `navigate` | Go to URL with settle wait | `{"tool": "navigate", "params": {"url": "https://example.com"}}` |
+| `snapshot` | List interactive elements with refs | `{"tool": "snapshot", "params": {}}` |
+| `click` | Click element by ref or selector | `{"tool": "click", "params": {"ref": "e1"}}` |
+| `fill` | Fill input element | `{"tool": "fill", "params": {"ref": "e2", "text": "myinput"}}` |
+| `type` | Type text into focused element | `{"tool": "type", "params": {"text": "hello"}}` |
+| `wait_for` | Wait for text/selector/URL | `{"tool": "wait_for", "params": {"text": "Login"}}` |
+| `screenshot` | Capture visible tab area (PNG) | `{"tool": "screenshot", "params": {}}` |
+| `get_text` | Read paged innerText (below‑fold) | `{"tool": "get_text", "params": {}}` |
+| `scroll` | Scroll direction/amount | `{"tool": "scroll", "params": {"direction": "down", "amount": 500}}` |
+
+### 📸 Example Workflow: Navigate + Screenshot
+
+```jsonc
+// 1. Navigate to a page
+{
+  "tool": "navigate",
+  "params": {
+    "url": "https://github.com",
+    "timeout": 30000
+  }
+}
+
+// 2. Wait for page to load
+{
+  "tool": "wait_for",
+  "params": {
+    "text": "GitHub",
+    "timeout": 15000
+  }
+}
+
+// 3. Take screenshot
+{
+  "tool": "screenshot",
+  "params": {
+    "format": "png",
+    "full": false
+  }
+}
+
+// 4. Get result (base64 PNG)
+{
+  "tool": "status",
+  "params": {}
+}
+```
+
+---
+
+## ⚠️ Troubleshooting
+
+| Problem | Cause | Fix |
+|---------|-------|-----|
+| ❌ "Extension not connecting" | Companion server not running | Run `bun server/server.js` or start via OpenCode MCP |
+| ❌ "Timeout waiting for wake" | Firefox backgrounded on Android | Bring Firefox to front (split‑screen works best) |
+| ❌ "Screenshot returns blank" | Tab not visible/active | Ensure target tab is foreground; extension retries 3× |
+| ❌ "Internal page scripting error" | about: or moz‑extension: pages | Fixed in v0.2.0 — extension handles these gracefully |
+| ❌ "Tool queue full" | Too many commands pending | Wait for previous commands, or increase timeout |
+| ❌ "Unknown tool" | Agent sending unsupported tool name | Check tool name against the 15+ available tools |
+| ❌ "Port already in use" | Another companion on same port | Kill existing process, or use `BROWSE_PORT` env override |
+
+### Diagnostic Commands
+
+```bash
+# Check extension status
+{
+  "tool": "status",
+  "params": {}
+}
+
+// List available tabs
+{
+  "tool": "tabs",
+  "params": {
+    "action": "list"
+  }
+}
+```
+
+---
+
+## ❓ FAQ
+
+### Q: Do I need to reinstall the extension after each Firefox restart?
+**A:** 
+- **Personal (sideload):** Re‑load via `about:debugging` after each restart
+- **AMO (signed):** No re‑install needed — auto‑updates
+
+### Q: Can I use this on desktop Firefox too?
+**A:** Yes! Works on desktop Firefox + Linux/macOS/Windows. Companion server runs the same way.
+
+### Q: What if my AI agent can't connect?
+**A:** Check:
+1. Companion server is running (`bun server/server.js`)
+2. Port/token match between agent config and `extension/config.json`
+3. Firefox has the extension loaded via `about:debugging`
+4. No other process uses port 19989
+
+### Q: Is my data sent anywhere?
+**A:** No. All communication is loopback (`127.0.0.1` only). The extension does not transmit data to external servers.
+
+### Q: Can I use this with Chrome/Edge?
+**A:** The manifest is Manifest V3 compatible, but the WebExtension APIs are Firefox‑specific. Chrome/Edge have their own `chrome.debugger`/`CDP` APIs. For Chrome/Edge control, you'd need a Chrome/Edge‑specific extension.
+
+### Q: What makes the AMO version different?
+**A:** This version includes:
+- ✅ `developer` block with signed ID (`sentient-browse@amo`)
+- ✅ `homepage_url`, `support_url`, `bugs_url`
+- ✅ Full icon set (16/48/128px) — required by AMO
+- ✅ `content_security_policy` — compliant with Mozilla's validator
+- ✅ Ready for Mozilla review and signing
+- ✅ After signing, provides `update.json` endpoint for auto‑update
+
+### Q: Can I use both versions together?
+**A:** Yes! The personal fork remains available for sideload. The AMO fork is a separate version for store users. They share the same codebase but have different manifests.
+
+---
+
+## 🤝 Contributing
+
+### Bug Reports & Feature Requests
+
+1. Check the [GitHub Issues](https://github.com/xyro-nyx/firefox-browse/issues) first
+2. Open a new issue with:
+   - Clear title
+   - Steps to reproduce
+   - Expected vs actual behavior
+   - Firefox version, Android version, extension version
+   - MCP agent being used
+
+### Pull Requests
+
+1. Fork the repo
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Documentation Improvements
+
+- Add missing tool examples
+- Improve diagrams
+- Translate to other languages
+- Fix typos/clarity
+
+### AMO Submission Help
+
+- Test the XPI with `xpi-test` add-on ID
+- Verify icons meet AMO size/format requirements
+- Ensure CSP passes Mozilla's validator
+
+---
+
+## 📄 License
+
+```
+MIT License
+
+Copyright (c) 2026 Xyro Nyx
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## 📞 Need Help?
+
+| Support Channel | Link |
+|-----------------|------|
+| **GitHub Discussions** | [discussions/xyro-nyx/firefox-browse](https://github.com/xyro-nyx/firefox-browse/discussions) |
+| **GitHub Issues** | [issues/xyro-nyx/firefox-browse](https://github.com/xyro-nyx/firefox-browse/issues) |
+| **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
+| **Email** | xyro@netmoat.app |
+
+**Before asking:** Check the FAQ, troubleshooting section, and ensure you've followed the installation guide exactly. For AMO‑specific questions, reference the "Quick Start" → "Option 2" section.
+
+---
+
+## 📊 SEO Keywords (for Google Ranking)
+
+```
+firefox extension, android firefox, mcp client, browse for firefox, 
+webextension, automation, screenshot, get_text, scroll, 
+opencode, claude code, ai agent, firefox custom, 
+mozilla addons, signed extension, termux, ai browser control, 
+sentient browse, v0.2.0, browser automation, MCP protocol
+```
+
+---
+
+## 🌐 Viral & Shareable Elements
+
+- ✅ **Shield badges** (stars, forks, license, Twitter, Mozilla AMO) — clicky, tweetable
+- ✅ **Mermaid diagrams** — visually shareable, copy‑pasteable
+- ✅ **Quick‑reference tables** — scannable, memorable
+- ✅ **FAQ sections** — answer common pain points, improve retention
+- ✅ **Agent integration examples** — developer‑friendly, shareable on socials
+- ✅ **Two install paths** (sideload vs Store) — caters to different user types
+- ✅ **Emoji‑enhanced headers** — friendly, stand out in feeds
+- ✅ **Release badges** with download links — FOMO‑driving

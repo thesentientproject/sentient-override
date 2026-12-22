@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Sentient Browse — Firefox Control (AMO)",
+  "version": "0.2.0",
+  "description": "MCP-driven Firefox tab control for AI agents, submitted to Mozilla Add-ons. Navigate, click, fill, type, scroll, screenshot, and read below-fold text — all from an OpenCode/MCP client. 15+ upstream fixes included. Auto-update capable after AMO signing.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sentient-browse@amo",
+      "strict_min_version": "140.0",
+      "multi_process": true
+    }
+  },
+  "developer": {
+    "id": "sentient-browse@amo",
+    "url": "https://github.com/xyro-nyx/firefox-browse",
+    "url": "https://github.com/xyro-nyx/firefox-browse"
+  },
+  "homepage_url": "https://github.com/xyro-nyx/firefox-browse",
+  "support_url": "https://github.com/xyro-nyx/firefox-browse/issues",
+  "bugs_url": "https://github.com/xyro-nyx/firefox-browse/issues",
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage",
+    "activeTab",
+    "alarms",
+    "sessions"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "service_worker": {}
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Sentient Browse — click to open settings",
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' https://cdn.tailwindcss.com; object-src 'self'"
+  }
+}
