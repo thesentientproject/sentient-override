@@ -1,0 +1,8 @@
+# Exclude AMO XPI from public repo (kept local only for advanced users)
+sentient-override-browse-amo-xpi
+
+# Exclude local development folder
+/local/
+
+# Exclude XPI/CRX generation artifacts
+*.build.log
