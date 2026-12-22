@@ -13,7 +13,24 @@
 
 **Sentient Override** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. It's the bridge between AI agents (OpenCode, Claude Code, Cline) and your Firefox browser.
 
-**Works on:** Firefox Android, Firefox Desktop, Edge, Chrome (Manifest V3 compatible)
+**Works on:**
+
+### 🦊 Firefox (Full 15+ toolset)
+- All tools available: `snapshot`, `get_text`, `scroll`, `wait_for`, internal-page handling, wake listeners
+- Sideload via `about:debugging` or AMO‑signed version
+- Best performance and feature completeness
+
+### 🌐 Microsoft Edge & Google Chrome (Basic MV3 tools)
+- `navigate` — Go to URL
+- `tabs` — List/tabs/close (basic, not all-windows)
+- `click` — Click elements
+- `fill` — Fill input elements
+- `type` — Type text
+- `status` — Check connection
+- Install from XPI or respective store
+- Advanced tools (`snapshot`, `get_text`, `scroll` with retries) may not work or return errors
+
+**Note:** The extension is Manifest V3 compatible, so it installs on Edge/Chrome, but Firefox provides the full feature set due to API differences.
 
 **Core capabilities:**
 - 🌐 Navigate to URLs and manage tabs
@@ -22,38 +39,40 @@
 - 📜 Scroll, wait for content, interact with internal pages
 - 🛠️ **15+ fixes** over the upstream 0.1.0 version
 
-**Two builds in one repo:**
-- 🦊 **Personal** — Sideload via `about:debugging` (unsigned, instant)
-- 🦋 **AMO‑Prepared** — Mozilla Add-ons ready (signed, auto-updates after review)
+**Three builds in one repo:**
+- 🦊 **Personal (Firefox)** — Sideload via `about:debugging` (unsigned, instant), full 15+ toolset
+- 🌐 **Edge** — Install from XPI (basic MV3 tools only), `manifest_edge.json` (no gecko-specific settings)
+- 🌐 **Chrome** — Install from XPI (basic MV3 tools only), `manifest_chrome.json` (no gecko-specific settings)
+- 🦋 **AMO‑Prepared** — Mozilla Add-ons ready (signed, auto-updates after review), full 15+ toolset
 
 ---
 
 ## 🆕 v0.2.0 Highlights
 
-| Feature | Personal | AMO |
-|---------|----------|-----|
-| All‑windows tab listing | ✅ | ✅ |
-| Tab activate/restore | ✅ | ✅ |
-| Screenshot with retries | ✅ (3×) | ✅ (3×) |
-| Navigation settle waits | ✅ | ✅ |
-| Internal‑page handling | ✅ | ✅ |
-| `get_text` tool | ✅ | ✅ |
-| `scroll` tool | ✅ | ✅ |
-| Wake listeners (tabs/windows) | ✅ | ✅ |
-| `/hello` handshake | ✅ | ✅ |
-| Per‑tool timeouts | ✅ | ✅ |
-| Env overrides (`BROWSE_PORT`/`BROWSE_TOKEN`) | ✅ | ✅ |
-| AMO developer block | ❌ | ✅ |
-| Full icon set (16/48/128px) | ✅ | ✅ |
-| Content Security Policy | ❌ | ✅ |
-| Auto‑update from GitHub | ❌ | ✅ (after AMO signing) |
-| Sideload (about:debugging) | ✅ | ✅ (temp, before sign‑off) |
+| Feature | Personal (Firefox) | Edge | Chrome | AMO |
+|---------|----------------------|------|--------|-----|
+| All‑windows tab listing | ✅ | ❌ | ❌ | ✅ |
+| Tab activate/restore | ✅ | ❌ | ❌ | ✅ |
+| Screenshot with retries | ✅ (3×) | ❌ | ❌ | ✅ |
+| Navigation settle waits | ✅ | ❌ | ❌ | ✅ |
+| Internal‑page handling | ✅ | ❌ | ❌ | ✅ |
+| `get_text` tool | ✅ | ❌ | ❌ | ✅ |
+| `scroll` tool | ✅ | ❌ | ❌ | ✅ |
+| Wake listeners (tabs/windows) | ✅ | ❌ | ❌ | ✅ |
+| `/hello` handshake | ✅ | ❌ | ❌ | ✅ |
+| Per‑tool timeouts | ✅ | ❌ | ❌ | ✅ |
+| Env overrides (`BROWSE_PORT`/`BROWSE_TOKEN`) | ✅ | ❌ | ❌ | ✅ |
+| AMO developer block | ❌ | ❌ | ❌ | ✅ |
+| Full icon set (16/48/128px) | ✅ | ✅ | ✅ | ✅ |
+| Content Security Policy | ❌ | ❌ | ❌ | ✅ |
+| Auto‑update from GitHub | ❌ | ❌ | ❌ | ✅ (after AMO signing) |
+| Sideload (about:debugging) | ✅ | ❌ (use XPI) | ❌ (use XPI) | ✅ (temp, before sign‑off) |
 
 ---
 
 ## 📦 Quick Start
 
-### Option 1: Personal Sideload (Instant — No Review)
+### Option 1: Personal Sideload (Firefox — Instant — No Review)
 
 ```bash
 # 1. Clone or download
@@ -71,7 +90,35 @@ cd sentient-override
 
 **Or download pre‑built:** [firefox-browse-personal.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)
 
-### Option 2: AMO‑Prepared (Store Submission)
+### Option 2: Edge/Chrome (Basic MV3 Tools)
+
+```bash
+# 1. Clone or download
+git clone https://github.com/xyro-nyx/sentient-override.git
+cd sentient-override
+
+# 2. Build the Edge XPI
+./build.sh   # => produces extension/personal/firefox-browse-edge.xpi
+#    (uses manifest_edge.json — no gecko-specific settings)
+
+# 3. Load in Microsoft Edge
+#    Open edge://extensions/
+#    Enable "Developer mode"
+#    Click "Load extension"
+#    Select extension/personal/ (the XPI will be auto-detected)
+
+# Or for Chrome:
+#    Open chrome://extensions/
+#    Enable "Developer mode"
+#    Click "Load unpacked"
+#    Select extension/personal/ directory
+```
+
+**Or download pre‑built:**
+- [firefox-browse-edge.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0) — Edge
+- [firefox-browse-chrome.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0) — Chrome
+
+### Option 3: AMO‑Prepared (Store Submission)
 
 ```bash
 # 1. Build the AMO XPI
@@ -379,7 +426,8 @@ firefox extension, android firefox, mcp client, browse for firefox,
 webextension, automation, screenshot, get_text, scroll, 
 opencode, claude code, ai agent, firefox custom, 
 mozilla addons, signed extension, termux, ai browser control, 
-sentient override, v0.2.0, browser automation, MCP protocol
+sentient override, v0.2.0, browser automation, MCP protocol, 
+edge extension, chrome extension, cross-browser compatible
 ```
 
 ---
