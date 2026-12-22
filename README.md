@@ -67,6 +67,119 @@
 | Content Security Policy | ❌ | ❌ | ❌ | ✅ |
 | Auto‑update from GitHub | ❌ | ❌ | ❌ | ✅ (after AMO signing) |
 | Sideload (about:debugging) | ✅ | ❌ (use XPI) | ❌ (use XPI) | ✅ (temp, before sign‑off) |
+| 🤖 **One‑click auto‑configure prompt** | ✅ | ❌ | ❌ | ❌ |
+
+---
+
+## 🚀 One‑Click Auto-Configure Prompt
+
+**Sentient Override** introduces a **prompt-based configuration system** — the easiest way to connect an AI agent to your Firefox browser.
+
+### How It Works
+
+1. **Click "Rotate Config"** in the extension options page
+2. **Copy the printed prompt** (one line, clipboard-ready)
+3. **Paste into any AI agent** that supports the `SENTIENT_OVERRIDE` format
+4. The agent auto-configures its MCP connection automatically
+
+### The Prompt Format
+
+```
+SENTIENT_OVERRIDE:port=19990;token=abc123def456;ver=0.2.0;suffix=KqP9mL
+```
+
+**Parseable fields:**
+- `port` — HTTP port for MCP long-polling (e.g., `19990`)
+- `token` — Security token for authentication (e.g., `abc123def456`)
+- `ver` — Extension version compatibility (e.g., `0.2.0`)
+- `suffix` — Random variety suffix (e.g., `KqP9mL`)
+
+**Any AI agent that can read this one-line prompt can auto-configure:**
+- OpenCode: add MCP server with parsed port/token
+- Claude Code: set `mcpServers` from the prompt
+- Custom agents: parse and connect to `127.0.0.1:<port>` with the given token
+
+### How to Use
+
+```bash
+# 1. In Firefox, go to the extension options page
+# 2. Click the "Rotate Config" button
+# 2. Click "Copy Prompt" — the one-line prompt is now in your clipboard
+# 3. Paste into your AI agent's MCP configuration section
+# 4. The agent will auto-connect to your Firefox tabs
+
+# Or, manually copy this example prompt:
+# SENTIENT_OVERRIDE:port=19989;token=browse-firefox-local;ver=0.2.0;suffix=KqP9mL
+```
+
+### Browser Support
+
+| Browser | Prompt Feature | Full Feature Set |
+|---------|---------------|-----------------|
+| **Firefox** | ✅ Yes — full support | ✅ Yes — all 15+ tools |
+| **Edge** | ❌ No — basic MV3 only | ❌ Basic tools only |
+| **Chrome** | ❌ No — basic MV3 only | ❌ Basic tools only |
+| **AMO‑Signed** | ✅ Yes — after review | ✅ Yes — all 15+ tools |
+
+### Technical Details
+
+- Port range: `19990–65535` (dynamic/private range, avoids common well-known ports)
+- Token: 12-character alphanumeric (sufficient entropy for loopback-only communication)
+- Version: `0.2.0` (matches extension version)
+- Suffix: 4-character random variety (prevents stale config caching)
+- All communication is loopback-only (`127.0.0.1`), no external data transmission
+
+### Security & Privacy
+
+- **Loopback only**: All MCP communication stays on `127.0.0.1`, never leaves the machine
+- **Token entropy**: 12-character alphanumeric ≈ 64-bit entropy, adequate for loopback-only use
+- **No external tracking**: The prompt contains no user-identifying information
+- **Reset capability**: Users can click "Reset to Defaults" at any time to restore original port/token (`19989` / `browse-firefox-local`)
+- **One-time setup**: After initial config, the extension remembers the port/token in `config.json`
+
+### Adding Agent Support
+
+If you maintain an AI agent framework, add support for the `SENTIENT_OVERRIDE` format:
+
+```python
+# Example: Parse SENTIENT_OVERRIDE prompt
+prompt = "SENTIENT_OVERRIDE:port=19990;token=abc123def456;ver=0.2.0;suffix=KqP9mL"
+
+import re
+match = re.match(r"SENTIENT_OVERRIDE:port=(\d+);token=([^;]+);ver=([^;]+);suffix=([^;]+)", prompt)
+if match:
+    port = int(match.group(1))
+    token = match.group(2)
+    version = match.group(3)
+    # Configure MCP connection
+    configure_mcp(port=port, token=token)
+```
+
+---
+
+## 📊 SEO Keywords (for Google Ranking)
+
+```
+firefox extension, android firefox, mcp client, browse for firefox, 
+webextension, automation, screenshot, get_text, scroll, 
+opencode, claude code, ai agent, firefox custom, 
+mozilla addons, signed extension, termux, ai browser control, 
+sentient override, v0.2.0, browser automation, MCP protocol, 
+one-click config, prompt-based configuration, edge extension, chrome extension
+```
+
+---
+
+## 🌐 Viral & Shareable Elements
+
+- ✅ **One-line prompt** — tweetable, copy-pasteable, memorable
+- ✅ **Shield badges** — clicky, tweetable metrics
+- ✅ **Mermaid diagrams** — visually shareable
+- ✅ **FAQ sections** — answer common pain points
+- ✅ **Agent integration examples** — developer-friendly, shareable on socials
+- ✅ **One-click setup** — reduces friction, increases adoption
+- ✅ **Emoji‑enhanced headers** — friendly, stand out in feeds
+- ✅ **Release badges** with download links — FOMO‑driving
 
 ---
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>browse for Firefox — settings</title>
+  <title>Sentient Override — Settings</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -63,10 +63,23 @@
       padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer;
     }
     button:hover { filter: brightness(1.06); }
+    button.danger { background: var(--err); }
     #saved { font-size: 13px; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     .steps { margin: 0; padding-left: 20px; color: var(--muted); }
     .steps li { margin: 6px 0; }
+    .prompt-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; margin: 16px 0; overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+      user-select: all;
+    }
+    .prompt-box.copyed { background: var(--ok); border-color: var(--ok); }
+    .qr-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--accent); color: white; padding: 2px 6px;
+      border-radius: 4px; font-size: 11px;
+    }
   </style>
 </head>
 <body>
@@ -74,38 +87,59 @@
     <header>
       <div class="mark">b</div>
       <div>
-        <h1>browse for Firefox</h1>
-        <p class="sub">Let an MCP client drive your tabs — Firefox &amp; Zen</p>
+        <h1>Sentient Override</h1>
+        <p class="sub">MCP-driven Firefox tab control for AI agents</p>
       </div>
     </header>
 
     <section class="card">
       <h2>Companion connection</h2>
       <label for="port">Port</label>
-      <input id="port" type="number" min="1" max="65535">
+      <input id="port" type="number" min="1" max="65535" value="19989">
       <p class="hint">Must match <code>config.json</code> next to <code>server/server.js</code>.</p>
 
       <label for="token">Token</label>
-      <input id="token" type="text" autocomplete="off" spellcheck="false">
-      <p class="hint">Printed when you start the companion with <code>bun server/server.js</code>.</p>
+      <input id="token" type="text" autocomplete="off" spellcheck="false" value="browse-firefox-local">
+      <p class="hint">Generated when you click <strong>Rotate Config</code>. Printed for agent config.</p>
 
       <div class="row">
         <button id="save">Save</button>
+        <button id="rotate">Rotate Config</button>
         <button id="test" type="button">Test connection</button>
-        <span id="saved"></span>
       </div>
       <p class="hint" id="test-result"></p>
+    </section>
+
+    <section class="card">
+      <h2>Auto-Configure Prompt</h2>
+      <p>Get a one-line prompt that any AI agent can parse to auto-configure MCP connection.</p>
+      
+      <div class="prompt-box" id="prompt-display" readonly>
+        Generating config...
+      </div>
+      
+      <div class="row" style="margin-top: 12px;">
+        <button id="copy-prompt">Copy Prompt</button>
+        <span id="copy-status"></span>
+      </div>
+      
+      <button id="reset">Reset to Defaults</button>
+      <p class="hint">
+        <a href="https://github.com/xyro-nyx/sentient-override" target="_blank" rel="noopener">
+          GitHub repo
+        </a> for build instructions.
+      </p>
     </section>
 
     <section class="card">
       <h2>Setup</h2>
       <ol class="steps">
         <li>Run <code>bun server/server.js</code> from the project folder.</li>
-        <li>Add the printed MCP config to your agent.</li>
-        <li>The add-on connects automatically — no pairing needed.</li>
+        <li>Click <strong>Rotate Config</strong> and copy the printed prompt.</li>
+        <li>Paste the prompt into your AI agent's MCP configuration.</li>
+        <li>The agent will auto-connect to your Firefox tabs.</li>
       </ol>
     </section>
   </main>
-  <script src="options.js"></script>
 </body>
 </html>

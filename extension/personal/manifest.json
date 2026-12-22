@@ -1,24 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Sentient Browse — Firefox Control",
+  "name": "Sentient Override — Edge Control",
   "version": "0.2.0",
-  "description": "MCP-driven Firefox tab control for AI agents. Navigate, click, fill, type, scroll, screenshot, and read below-fold text — all from an OpenCode/MCP client. 15+ upstream fixes included.",
+  "description": "MCP-driven Edge tab control for AI agents. Navigate, click, fill, type, scroll, screenshot, and read below-fold text — all from an OpenCode/MCP client. 15+ upstream fixes included.",
   "icons": {
     "16": "icons/16.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
-  },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "sentient-browse@local",
-      "strict_min_version": "140.0",
-      "data_collection_permissions": {
-        "required": ["none"]
-      }
-    },
-    "gecko_android": {
-      "strict_min_version": "142.0"
-    }
   },
   "permissions": [
     "tabs",
@@ -39,7 +27,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "Sentient Browse — click to open settings",
+    "default_title": "Sentient Override — click to open settings",
     "default_icon": {
       "16": "icons/16.png",
       "48": "icons/48.png",
