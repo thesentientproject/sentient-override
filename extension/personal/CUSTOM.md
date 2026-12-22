@@ -1,10 +1,10 @@
-# Sentient Browse — Personal Build v0.2.0
+# Sentient Override — Personal Build v0.2.0
 
-This is the **personal sideload** version of Sentient Browse, built for Firefox Android on Termux/OpenCode. It's an unsigned add‑on, so Firefox Android stable won't install it permanently. Load it as a temporary add‑on via `about:debugging` remote debugging.
+This is the **personal sideload** version of Sentient Override, built for Firefox Android on Termux/OpenCode. It's an unsigned add‑on, so Firefox Android stable won't install it permanently. Load it as a temporary add‑on via `about:debugging` remote debugging.
 
 ## 📦 Download
 
-- **GitHub Release**: [v0.2.0 XPI](https://github.com/xyro-nyx/firefox-browse/releases/tag/v0.2.0) — direct download, includes all icons (16/48/128px) and built manifest.
+- **GitHub Release**: [v0.2.0 XPI](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0) — direct download, includes all icons (16/48/128px) and built manifest.
 - Clone this repo and run `./build.sh` to rebuild from source.
 
 ## 🛠️ Installation
@@ -19,36 +19,16 @@ This is the **personal sideload** version of Sentient Browse, built for Firefox 
    {
      "mcp": {
        "servers": {
-         "firefox-browse": {
+         "sentient-override": {
            "type": "local",
-           "command": "bun /absolute/path/to/firefox-browse/server/server.js"
+           "command": "bun /absolute/path/to/sentient-override/server/server.js"
          }
        }
      }
    }
    ```
 
-   Or via OpenCode CLI:
-   ```bash
-   opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse/server/server.js
-   ```
-
-   Or paste into `~/.config/opencode/opencode.json`:
-   ```jsonc
-   {
-     "$schema": "https://opencode.ai/config.json",
-     "mcp": {
-       "servers": {
-         "firefox-browse": {
-           "type": "local",
-           "command": ["bun", "/absolute/path/to/firefox-browse/server/server.js"]
-         }
-       }
-     }
-   }
-   ```
-
-## 🔄 Server
+## 🛠️ Server
 
     bun server/server.js            # or via OpenCode MCP (already configured)
     BROWSE_PORT=19990 BROWSE_TOKEN=... bun server/server.js   # overrides

@@ -1,8 +1,8 @@
-# Sentient Browse v0.2.0
+# Sentient Override v0.2.0
 
-[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/firefox-browse?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/firefox-browse?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse/network/members)
-[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/firefox-browse?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse/watchers)
+[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/network/members)
+[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/sentient-override?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/watchers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Twitter: @xyro_nyx](https://img.shields.io/twitter/follow/xyro_nyx?style=for-the-badge&label=Follow&color=1da1f)](https://twitter.com/xyro_nyx)
 [![Mozilla AMO](https://img.shields.io/badge/AMO-Prepared-brightgreen?style=for-the-badge&label=Mozilla%20AMO&color=ff6b6b)](https://addons.mozilla.org/)
@@ -11,7 +11,7 @@
 
 ## 📖 Quick Overview
 
-**Sentient Browse** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. It's the bridge between AI agents (OpenCode, Claude Code, Cline) and your Firefox browser.
+**Sentient Override** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. It's the bridge between AI agents (OpenCode, Claude Code, Cline) and your Firefox browser.
 
 **Works on:** Firefox Android, Firefox Desktop, Edge, Chrome (Manifest V3 compatible)
 
@@ -57,19 +57,19 @@
 
 ```bash
 # 1. Clone or download
-git clone https://github.com/xyro-nyx/firefox-browse.git
-cd firefox-browse
+git clone https://github.com/xyro-nyx/sentient-override.git
+cd sentient-override
 
 # 2. Build the personal XPI
-./build.sh   # => produces extension/personal/firefox-browse.xpi
+./build.sh   # => produces extension/personal/firefox-browse-personal.xpi
 
 # 3. Load in Firefox Android
 #    Open about:debugging#/runtime/this-firefox
 #    Click "Load Temporary Add-on…"
-#    Select extension/personal/firefox-browse.xpi
+#    Select extension/personal/firefox-browse-personal.xpi
 ```
 
-**Or download pre‑built:** [firefox-browse-custom.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse/releases/tag/v0.2.0)
+**Or download pre‑built:** [firefox-browse-personal.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)
 
 ### Option 2: AMO‑Prepared (Store Submission)
 
@@ -86,7 +86,7 @@ cd firefox-browse
 # 3. After approval — users auto‑update from GitHub
 ```
 
-**Or download pre‑built:** [firefox-browse-amo.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse/releases/tag/v0.2.0)
+**Or download pre‑built:** [firefox-browse-amo.xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)
 
 ---
 
@@ -113,16 +113,16 @@ graph TD
 
 ```bash
 # Add the MCP server globally
-opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse/server/server.js
+opencode mcp add sentient-override --global -- bun /path/to/sentient-override/server/server.js
 
 # Or paste into ~/.config/opencode/opencode.json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "firefox-browse": {
+      "sentient-override": {
         "type": "local",
-        "command": ["bun", "/absolute/path/to/firefox-browse/server/server.js"]
+        "command": ["bun", "/absolute/path/to/sentient-override/server/server.js"]
       }
     }
   }
@@ -133,8 +133,8 @@ opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse/server/s
 
 ```jsonc
 "mcpServers": {
-  "firefox-browse": {
-    "command": "bun /path/to/firefox-browse/server/server.js",
+  "sentient-override": {
+    "command": "bun /path/to/sentient-override/server/server.js",
     "env": {
       "BROWSE_PORT": "19989",
       "BROWSE_TOKEN": "browse-firefox-local"
@@ -186,7 +186,9 @@ console.log('Navigation result:', result);
 | `get_text` | Read paged innerText (below‑fold) | `{"tool": "get_text", "params": {}}` |
 | `scroll` | Scroll direction/amount | `{"tool": "scroll", "params": {"direction": "down", "amount": 500}}` |
 
-### 📸 Example Workflow: Navigate + Screenshot
+---
+
+## 📸 Example Workflow: Navigate + Screenshot
 
 ```jsonc
 // 1. Navigate to a page
@@ -298,7 +300,7 @@ console.log('Navigation result:', result);
 
 ### Bug Reports & Feature Requests
 
-1. Check the [GitHub Issues](https://github.com/xyro-nyx/firefox-browse/issues) first
+1. Check the [GitHub Issues](https://github.com/xyro-nyx/sentient-override/issues) first
 2. Open a new issue with:
    - Clear title
    - Steps to reproduce
@@ -361,8 +363,8 @@ SOFTWARE.
 
 | Support Channel | Link |
 |-----------------|------|
-| **GitHub Discussions** | [discussions/xyro-nyx/firefox-browse](https://github.com/xyro-nyx/firefox-browse/discussions) |
-| **GitHub Issues** | [issues/xyro-nyx/firefox-browse](https://github.com/xyro-nyx/firefox-browse/issues) |
+| **GitHub Discussions** | [discussions/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/discussions) |
+| **GitHub Issues** | [issues/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/issues) |
 | **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
 | **Email** | xyro@netmoat.app |
 
@@ -377,7 +379,7 @@ firefox extension, android firefox, mcp client, browse for firefox,
 webextension, automation, screenshot, get_text, scroll, 
 opencode, claude code, ai agent, firefox custom, 
 mozilla addons, signed extension, termux, ai browser control, 
-sentient browse, v0.2.0, browser automation, MCP protocol
+sentient override, v0.2.0, browser automation, MCP protocol
 ```
 
 ---
