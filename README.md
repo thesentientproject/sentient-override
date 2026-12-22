@@ -137,6 +137,198 @@ SENTIENT_OVERRIDE:port=19990;token=abc123def456;ver=0.2.0;suffix=KqP9mL
 - **Reset capability**: Users can click "Reset to Defaults" at any time to restore original port/token (`19989` / `browse-firefox-local`)
 - **One-time setup**: After initial config, the extension remembers the port/token in `config.json`
 
+### Adding Agent Support — MCP Plugin Integration
+
+**MCP-aware agents can auto-parse this prompt format** without custom code. Most modern MCP servers support environment variable or config file based server definitions.
+
+**For agents that support MCP plugins or server configurations, the `SENTIENT_OVERRIDE` prompt maps to these standard fields:**
+
+| Prompt Field | MCP Config Equivalent | Example |
+|--------------|----------------------|---------|
+| `port` | `command` argument or `port` setting | `bun server/server.js` with `--port 19990` |
+| `token` | `env.BROWSE_TOKEN` or authentication header | `export BROWSE_TOKEN=browse-firefox-local` |
+| `ver` | Version compatibility check | `require("sentient-override@0.2.0")` |
+| `suffix` | Optional variant/feature flag | `enable:experimental-features` |
+
+**Example: OpenCode MCP Server Configuration**
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "sentient-override": {
+        "type": "local",
+        "command": ["bun", "/absolute/path/to/sentient-override/server/server.js"],
+        "env": {
+          "BROWSE_PORT": "19990",
+          "BROWSE_TOKEN": "abc123def456"
+        }
+      }
+    }
+  }
+}
+```
+
+**Example: Claude Code MCP Servers Config**
+
+```jsonc
+{
+  "mcpServers": {
+    "sentient-override": {
+      "command": "bun /path/to/sentient-override/server/server.js",
+      "env": {
+        "BROWSE_PORT": "19990",
+        "BROWSE_TOKEN": "abc123def456"
+      }
+    }
+  }
+}
+```
+
+**Alternative: Standalone MCP Plugin Format**
+
+If your agent framework uses a plugin-based MCP approach, the prompt can be consumed as:
+
+```bash
+# For agents with --mcp-flag or similar
+mcp add sentient-override --from-prompt "SENTIENT_OVERRIDE:port=19990;token=abc123def456;ver=0.2.0;suffix=KqP9mL"
+```
+
+**Supported Agent Frameworks:**
+
+| Framework | Integration Method |
+|-----------|-------------------|
+| **OpenCode** | Paste into `~/.config/opencode/opencode.json` → `mcp.servers` |
+| **Claude Code** | Add to `~/.claude/settings.json` → `mcpServers` |
+| **Cline** | Add to Cline's MCP server config panel |
+| **Custom Node.js** | Parse with regex, set `BROWSE_PORT`/`BROWSE_TOKEN` env vars |
+| **Any MCP server** | Parse prompt, configure `host: 127.0.0.1`, `port`, `token` |
+
+### Adding Official MCP Plugin Support
+
+**Maintainers of MCP agent frameworks can add official `SENTIENT_OVERRIDE` plugin support** by:
+
+1. **Accepting the prompt format** as a valid configuration source
+2. **Parsing the four fields** (`port`, `token`, `ver`, `suffix`)
+3. **Mapping to MCP server environment variables** (`BROWSE_PORT`, `BROWSE_TOKEN`)
+4. **Starting the companion server** automatically with the parsed config
+
+**This would make the integration "official" and seamless** — users just copy the prompt, and the agent framework handles the rest.
+
+**Example implementation pattern** (for any MCP framework):
+
+```python
+import re
+import os
+import subprocess
+
+def configure_from_sentient_override_prompt(prompt):
+    """Parse SENTIENT_OVERRIDE prompt and configure MCP connection."""
+    match = re.match(
+        r"SENTIENT_OVERRIDE:port=(\d+);token=([^;]+);ver=([^;]+);suffix=([^;]+)",
+        prompt,
+    )
+    if not match:
+        raise ValueError(f"Invalid SENTIENT_OVERRIDE prompt: {prompt}")
+    
+    port = int(match.group(1))
+    token = match.group(2)
+    version = match.group(3)
+    suffix = match.group(4)
+    
+    # Set environment variables
+    os.environ["BROWSE_PORT"] = str(port)
+    os.environ["BROWSE_TOKEN"] = token
+    
+    # Optionally verify version compatibility
+    if version != "0.2.0":
+        print(f"Warning: Extension version {version} differs from expected 0.2.0")
+    
+    # Start or restart the companion server
+    subprocess.run([
+        "bun", "run", "server/server.js"
+    ], check=False)
+    
+    print(f"MCP configured: port={port}, token={token}, version={version}")
+```
+
+### 🎯 Quick Integration Summary
+
+**For end-users:** Copy the one-line prompt from extension options and paste into your AI agent's MCP config section.
+
+**For agent framework maintainers:** Add `SENTIENT_OVERRIDE` prompt parsing to support auto-configuration — this makes integration nearly frictionless.
+
+**The prompt format is designed to be**:
+- ✅ **Human-readable** — one line, easy to copy/paste
+- ✅ **Machine-parseable** — standard regex pattern supported by any agent
+- ✅ **Framework-agnostic** — works with any agent that can set env vars or config
+- ✅ **Forward-compatible** — `suffix` field allows future extensions without breaking changes
+
+**Sentient Override** introduces a **prompt-based configuration system** — the easiest way to connect an AI agent to your Firefox browser.
+
+### How It Works
+
+1. **Click "Rotate Config"** in the extension options page
+2. **Copy the printed prompt** (one line, clipboard-ready)
+3. **Paste into any AI agent** that supports the `SENTIENT_OVERRIDE` format
+4. The agent auto-configures its MCP connection automatically
+
+### The Prompt Format
+
+```
+SENTIENT_OVERRIDE:port=19990;token=abc123def456;ver=0.2.0;suffix=KqP9mL
+```
+
+**Parseable fields:**
+- `port` — HTTP port for MCP long-polling (e.g., `19990`)
+- `token` — Security token for authentication (e.g., `abc123def456`)
+- `ver` — Extension version compatibility (e.g., `0.2.0`)
+- `suffix` — Random variety suffix (e.g., `KqP9mL`)
+
+**Any AI agent that can read this one-line prompt can auto-configure:**
+- OpenCode: add MCP server with parsed port/token
+- Claude Code: set `mcpServers` from the prompt
+- Custom agents: parse and connect to `127.0.0.1:<port>` with the given token
+
+### How to Use
+
+```bash
+# 1. In Firefox, go to the extension options page
+# 2. Click the "Rotate Config" button
+# 2. Click "Copy Prompt" — the one-line prompt is now in your clipboard
+# 3. Paste into your AI agent's MCP configuration section
+# 4. The agent will auto-connect to your Firefox tabs
+
+# Or, manually copy this example prompt:
+# SENTIENT_OVERRIDE:port=19989;token=browse-firefox-local;ver=0.2.0;suffix=KqP9mL
+```
+
+### Browser Support
+
+| Browser | Prompt Feature | Full Feature Set |
+|---------|---------------|-----------------|
+| **Firefox** | ✅ Yes — full support | ✅ Yes — all 15+ tools |
+| **Edge** | ❌ No — basic MV3 only | ❌ Basic tools only |
+| **Chrome** | ❌ No — basic MV3 only | ❌ Basic tools only |
+| **AMO‑Signed** | ✅ Yes — after review | ✅ Yes — all 15+ tools |
+
+### Technical Details
+
+- Port range: `19990–65535` (dynamic/private range, avoids common well-known ports)
+- Token: 12-character alphanumeric (sufficient entropy for loopback-only communication)
+- Version: `0.2.0` (matches extension version)
+- Suffix: 4-character random variety (prevents stale config caching)
+- All communication is loopback-only (`127.0.0.1`), no external data transmission
+
+### Security & Privacy
+
+- **Loopback only**: All MCP communication stays on `127.0.0.1`, never leaves the machine
+- **Token entropy**: 12-character alphanumeric ≈ 64-bit entropy, adequate for loopback-only use
+- **No external tracking**: The prompt contains no user-identifying information
+- **Reset capability**: Users can click "Reset to Defaults" at any time to restore original port/token (`19989` / `browse-firefox-local`)
+- **One-time setup**: After initial config, the extension remembers the port/token in `config.json`
+
 ### Adding Agent Support
 
 If you maintain an AI agent framework, add support for the `SENTIENT_OVERRIDE` format:
