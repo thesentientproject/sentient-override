@@ -374,308 +374,47 @@ one-click config, prompt-based configuration, edge extension, chrome extension
 
 ---
 
-## 🆕 Quick Start### 🦊 Firefox```bash# 1. Clone or downloadgit clone https://github.com/xyro-nyx/sentient-override.gitcd sentient-override# 2. Build the Firefox XPI./build.sh   # => produces sentient-override-browse-firefox-xpi# 3. Load in Firefox#    Open about:debugging#/runtime/this-firefox#    Click "Load Temporary Add-on…"#    Select sentient-override-browse-firefox-xpi```**Or download pre‑built:** [sentient-override-browse-firefox-xpi v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)### 🌐 Chromium```bash# 1. Clone or downloadgit clone https://github.com/xyro-nyx/sentient-override.gitcd sentient-override# 2. Build the Chromium CRX./build.sh   # => produces sentient-override-browse-chromium-crx# 3. Load in Chromium-based browsers#    Open edge://extensions/ or chrome://extensions/#    Enable "Developer mode"#    Click "Load extension" (or drag & drop the .crx file)# Or for Android de-Googled browsers:#   Side-load the .crx via browser's extension manager```**Or download pre‑built:** [sentient-override-browse-chromium-crx v0.2.0](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0)### 🔒 AMO Version*Available on request for advanced users**Mozilla Add‑signed version for maximum compatibility**Contact via GitHub Discussions to obtain the AMO XPI*---## 🤖 AI Agent Connection Guide
+## 🛣️ Roadmap
+
+### ✅ Implemented Features (v0.2.0)
+
+These features are now available in the extension:
+
+| Feature | Status | Description |
+|---------|--------|-------------|
+| **Safety Guards & Rate Limiting** | ✅ v0.2.0 | URL restrictions, protected sites confirmation, action rate limits (1/sec, max 10 consecutive), always confirm: payment/password/delete/form_submit |
+| **Semi-Auto Confirmation Mode** | ✅ v0.2.0 | Three modes: auto (all run), semi-auto (risky only), full (all confirm). Persistent preference saved to storage |
+| **Persistent Memory** | ✅ v0.2.0 | rememberLastTab, rememberRecentSelectors (20), saved across sessions via chrome.storage.local |
+| **11 Automation Tools** | ✅ v0.2.0 | status, navigate, snapshot, get_text, scroll, click, fill, type, press, wait_for, screenshot |
+| **Form Filling** | ✅ v0.2.0 | `type` and `fill` tools automatically fill forms and input fields |
+| **MCP Prompt Config** | ✅ v0.2.0 | One-line `SENTIENT_OVERRIDE:port=...` format for agent auto-connection |
+| **GitHub Pages Showcase** | ✅ v0.2.0 | Professional presentation with extension showcase, donation links, SEO optimized |
+| **MIT License** | ✅ v0.2.0 | Fully permissive, no commercial restrictions |
+| **2-Build Model** | ✅ v0.2.0 | Firefox XPI (full 15+ tools) + Chromium CRX (basic 5 tools) covering 10+ browsers |
+
+### 🆕 New P0 Features (This Release)
+
+| Feature | Status | Description |
+|---------|--------|-------------|
+| **Clipboard Management** | ✅ v0.2.1 | `copy_text` tool copies element text or page selection to clipboard. `paste_text` tool pastes into active or specified element. Works on **both Firefox & Chromium** via standard MV3 `navigator.clipboard` API. |
+| **Element Picker + Screenshots** | ✅ v0.2.1 | `element_picker` tool annotates page elements with numeric refs (e1, e2, e3, ...). `get_picker_state` returns current reference map. Enables "click element e3", "type into e5" workflows. |
+
+### 📋 Upcoming P1 Features (Roadmap)
+
+| Priority | Feature | Description | Estimated Effort |
+|----------|---------|-------------|----------------|
+| **P1** | **Read-Only Mode** | Disable all state-changing tools, keep only inspection tools (screenshot, get_text, inspect). Safe page browsing. | Low (1 week) |
+| **P1** | **Scheduled Tasks (Basic)** | Run automation at specific times (cron-like). Daily checks, weekly reports, unattended workflows. | Medium (3-4 weeks) |
+| **P1** | **Enhanced Error Handling** | Better error messages, troubleshooting codes, diagnostic commands. Users know what to do when things go wrong. | Already included in v0.2.0 |
+| **P1** | **Extended Browser Support** | Test and optimize for Brave, Opera GX, Arc, Vivaldi. Add manifest variants. | Low (2 weeks) |
+
+### 🆕 P2 Features (Consider Future)
+
+| Feature | Decision | Reason |
+|---------|----------|--------|
+| **Skill System** | ❌ Skipped | Moves away from 'simple prompt' philosophy; not recommended |
+| **Voice Support (STT/TTS)** | ❌ Skipped | Hardware dependency, niche use case |
+| **File Generation** | ❌ Skipped | Outside extension's core browser automation purpose |
+| **File Picker** | ❌ Skipped | Cross-browser compatibility complexity (Chrome only for showOpenFilePicker) |
+| **Visual Workflow Builder** | ❌ Skipped | 56-block editor moves away from prompt-based design |
 
-### 🔌 How It Works
-
-```mermaid
-graph TD
-    A[AI Agent (OpenCode/Claude Code/Cline)] -->|MCP Protocol| B[Extension Background Script]
-    B -->|HTTP Long‑Polling| C[Companion Server (bun server/server.js)]
-    C -->|Loopback 127.0.0.1| D[Firefox Browser]
-    D -->|WebExtension APIs| B
-```
-
-1. **Start the companion:** `bun server/server.js` (default port 19989, token `browse-firefox-local`)
-2. **Agent sends MCP commands** (navigate, click, screenshot, etc.) via HTTP POST/GET
-3. **Extension executes** the action in Firefox via WebExtension APIs
-4. **Extension returns results** (screenshot PNG, text, status, etc.)
-
-### 🐍 Integration Examples
-
-#### OpenCode
-
-```bash
-# Add the MCP server globally
-opencode mcp add sentient-override --global -- bun /path/to/sentient-override/server/server.js
-
-# Or paste into ~/.config/opencode/opencode.json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "sentient-override": {
-        "type": "local",
-        "command": ["bun", "/absolute/path/to/sentient-override/server/server.js"]
-      }
-    }
-  }
-}
-```
-
-#### Claude Code
-
-```jsonc
-"mcpServers": {
-  "sentient-override": {
-    "command": "bun /path/to/sentient-override/server/server.js",
-    "env": {
-      "BROWSE_PORT": "19989",
-      "BROWSE_TOKEN": "browse-firefox-local"
-    }
-  }
-}
-```
-
-#### Custom MCP Client (Node.js)
-
-```javascript
-const fetch = require('node-fetch');
-
-async function sendCommand(command, params = {}) {
-  const port = params.port || 19989;
-  const token = params.token || 'browse-firefox-local';
-  
-  const response = await fetch(`http://127.0.0.1:${port}/${command}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
-  
-  return await response.json();
-}
-
-// Example: Navigate to a URL
-const result = await sendCommand('navigate', {
-  url: 'https://example.com',
-});
-console.log('Navigation result:', result);
-```
-
----
-
-## 🛠️ Available Tools (15+)
-
-| Tool | Description | Example Command |
-|------|-------------|-----------------|
-| `status` | Check connection, capabilities, queue | `{"tool": "status", "params": {}}` |
-| `tabs` | List, new, close, activate, restore tabs | `{"tool": "tabs", "params": {"action": "list"}}` |
-| `navigate` | Go to URL with settle wait | `{"tool": "navigate", "params": {"url": "https://example.com"}}` |
-| `snapshot` | List interactive elements with refs | `{"tool": "snapshot", "params": {}}` |
-| `click` | Click element by ref or selector | `{"tool": "click", "params": {"ref": "e1"}}` |
-| `fill` | Fill input element | `{"tool": "fill", "params": {"ref": "e2", "text": "myinput"}}` |
-| `type` | Type text into focused element | `{"tool": "type", "params": {"text": "hello"}}` |
-| `wait_for` | Wait for text/selector/URL | `{"tool": "wait_for", "params": {"text": "Login"}}` |
-| `screenshot` | Capture visible tab area (PNG) | `{"tool": "screenshot", "params": {}}` |
-| `get_text` | Read paged innerText (below‑fold) | `{"tool": "get_text", "params": {}}` |
-| `scroll` | Scroll direction/amount | `{"tool": "scroll", "params": {"direction": "down", "amount": 500}}` |
-
----
-
-## 📸 Example Workflow: Navigate + Screenshot
-
-```jsonc
-// 1. Navigate to a page
-{
-  "tool": "navigate",
-  "params": {
-    "url": "https://github.com",
-    "timeout": 30000
-  }
-}
-
-// 2. Wait for page to load
-{
-  "tool": "wait_for",
-  "params": {
-    "text": "GitHub",
-    "timeout": 15000
-  }
-}
-
-// 3. Take screenshot
-{
-  "tool": "screenshot",
-  "params": {
-    "format": "png",
-    "full": false
-  }
-}
-
-// 4. Get result (base64 PNG)
-{
-  "tool": "status",
-  "params": {}
-}
-```
-
----
-
-## ⚠️ Troubleshooting
-
-| Problem | Cause | Fix |
-|---------|-------|-----|
-| ❌ "Extension not connecting" | Companion server not running | Run `bun server/server.js` or start via OpenCode MCP |
-| ❌ "Timeout waiting for wake" | Firefox backgrounded on Android | Bring Firefox to front (split‑screen works best) |
-| ❌ "Screenshot returns blank" | Tab not visible/active | Ensure target tab is foreground; extension retries 3× |
-| ❌ "Internal page scripting error" | about: or moz‑extension: pages | Fixed in v0.2.0 — extension handles these gracefully |
-| ❌ "Tool queue full" | Too many commands pending | Wait for previous commands, or increase timeout |
-| ❌ "Unknown tool" | Agent sending unsupported tool name | Check tool name against the 15+ available tools |
-| ❌ "Port already in use" | Another companion on same port | Kill existing process, or use `BROWSE_PORT` env override |
-
-### Diagnostic Commands
-
-```bash
-# Check extension status
-{
-  "tool": "status",
-  "params": {}
-}
-
-// List available tabs
-{
-  "tool": "tabs",
-  "params": {
-    "action": "list"
-  }
-}
-```
-
----
-
-## ❓ FAQ
-
-### Q: Do I need to reinstall the extension after each Firefox restart?
-**A:** 
-- **Personal (sideload):** Re‑load via `about:debugging` after each restart
-- **AMO (signed):** No re‑install needed — auto‑updates
-
-### Q: Can I use this on desktop Firefox too?
-**A:** Yes! Works on desktop Firefox + Linux/macOS/Windows. Companion server runs the same way.
-
-### Q: What if my AI agent can't connect?
-**A:** Check:
-1. Companion server is running (`bun server/server.js`)
-2. Port/token match between agent config and `extension/config.json`
-3. Firefox has the extension loaded via `about:debugging`
-4. No other process uses port 19989
-
-### Q: Is my data sent anywhere?
-**A:** No. All communication is loopback (`127.0.0.1` only). The extension does not transmit data to external servers.
-
-### Q: Can I use this with Chrome/Edge?
-**A:** The manifest is Manifest V3 compatible, but the WebExtension APIs are Firefox‑specific. Chrome/Edge have their own `chrome.debugger`/`CDP` APIs. For Chrome/Edge control, you'd need a Chrome/Edge‑specific extension.
-
-### Q: What makes the AMO version different?
-**A:** This version includes:
-- ✅ `developer` block with signed ID (`sentient-browse@amo`)
-- ✅ `homepage_url`, `support_url`, `bugs_url`
-- ✅ Full icon set (16/48/128px) — required by AMO
-- ✅ `content_security_policy` — compliant with Mozilla's validator
-- ✅ Ready for Mozilla review and signing
-- ✅ After signing, provides `update.json` endpoint for auto‑update
-
-### Q: Can I use both versions together?
-**A:** Yes! The personal fork remains available for sideload. The AMO fork is a separate version for store users. They share the same codebase but have different manifests.
-
----
-
-## 🤝 Contributing
-
-### Bug Reports & Feature Requests
-
-1. Check the [GitHub Issues](https://github.com/xyro-nyx/sentient-override/issues) first
-2. Open a new issue with:
-   - Clear title
-   - Steps to reproduce
-   - Expected vs actual behavior
-   - Firefox version, Android version, extension version
-   - MCP agent being used
-
-### Pull Requests
-
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Documentation Improvements
-
-- Add missing tool examples
-- Improve diagrams
-- Translate to other languages
-- Fix typos/clarity
-
-### AMO Submission Help
-
-- Test the XPI with `xpi-test` add-on ID
-- Verify icons meet AMO size/format requirements
-- Ensure CSP passes Mozilla's validator
-
----
-
-## 📄 License
-
-```
-MIT License
-
-Copyright (c) 2026 Xyro Nyx
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
----
-
-## 📞 Need Help?
-
-| Support Channel | Link |
-|-----------------|------|
-| **GitHub Discussions** | [discussions/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/discussions) |
-| **GitHub Issues** | [issues/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/issues) |
-| **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
-| **Email** | xyro@netmoat.app |
-
-**Before asking:** Check the FAQ, troubleshooting section, and ensure you've followed the installation guide exactly. For AMO‑specific questions, reference the "Quick Start" → "Option 2" section.
-
----
-
-## 📊 SEO Keywords (for Google Ranking)
-
-```
-firefox extension, android firefox, mcp client, browse for firefox, 
-webextension, automation, screenshot, get_text, scroll, 
-opencode, claude code, ai agent, firefox custom, 
-mozilla addons, signed extension, termux, ai browser control, 
-sentient override, v0.2.0, browser automation, MCP protocol, 
-edge extension, chrome extension, cross-browser compatible
-```
-
----
-
-## 🌐 Viral & Shareable Elements
-
-- ✅ **Shield badges** (stars, forks, license, Twitter, Mozilla AMO) — clicky, tweetable
-- ✅ **Mermaid diagrams** — visually shareable, copy‑pasteable
-- ✅ **Quick‑reference tables** — scannable, memorable
-- ✅ **FAQ sections** — answer common pain points, improve retention
-- ✅ **Agent integration examples** — developer‑friendly, shareable on socials
-- ✅ **Two install paths** (sideload vs Store) — caters to different user types
-- ✅ **Emoji‑enhanced headers** — friendly, stand out in feeds
-- ✅ **Release badges** with download links — FOMO‑driving

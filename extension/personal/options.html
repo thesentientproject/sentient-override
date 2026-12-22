@@ -15,6 +15,7 @@
       --accent: #4f46e5;
       --ok: #16794a;
       --err: #b42318;
+      --warning: #d97706;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -64,6 +65,7 @@
     }
     button:hover { filter: brightness(1.06); }
     button.danger { background: var(--err); }
+    button.warning { background: var(--warning); }
     #saved { font-size: 13px; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     .steps { margin: 0; padding-left: 20px; color: var(--muted); }
@@ -79,6 +81,74 @@
       display: inline-flex; align-items: center; gap: 4px;
       background: var(--accent); color: white; padding: 2px 6px;
       border-radius: 4px; font-size: 11px;
+    }
+    /* Safety settings new styles */
+    .safety-toggle {
+      display: flex; align-items: center; gap: 8px; margin: 12px 0;
+    }
+    .toggle-btn {
+      padding: 6px 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; font-size: 12px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .toggle-btn.active {
+      background: var(--ok); border-color: var(--ok); color: white;
+    }
+    .toggle-btn.inactive {
+      background: var(--err); border-color: var(--err); color: #fff;
+    }
+    .confirmation-mode {
+      margin: 16px 0;
+    }
+    .mode-option {
+      padding: 8px 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; margin: 4px 0; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-option.active {
+      background: var(--accent); color: white; border-color: var(--accent);
+    }
+    .mode-option:hover:not(.active) {
+      background: #e5e7eb;
+    }
+    .safety-rules {
+      margin-top: 12px;
+      max-height: 300px; overflow-y: auto;
+    }
+    .safety-rule {
+      padding: 8px 12px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
+      font-size: 12px; color: #6b7280;
+    }
+    .safety-rule.critical { color: var(--err); font-weight: 600; }
+    /* Clipboard new styles */
+    .clipboard-section {
+      margin: 16px 0;
+    }
+    .clipboard-btn {
+      padding: 8px 16px; background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+      font-size: 12px; cursor: pointer; margin: 4px 0;
+    }
+    .clipboard-btn:hover { filter: brightness(1.05); }
+    .clipboard-status {
+      margin-top: 8px; font-size: 12px;
+    }
+    .clipboard-status.copied { color: var(--ok); }
+    .clipboard-status.error { color: var(--err); }
+    /* Element Picker new styles */
+    .element-picker-section {
+      margin: 16px 0;
+    }
+    .element-picker-btn {
+      padding: 8px 16px; background: var(--warning); color: #fff; border: 0; border-radius: 8px;
+      font-size: 12px; cursor: pointer; margin: 4px 0;
+    }
+    .element-picker-btn.running { background: var(--ok); }
+    .element-picker-result {
+      margin-top: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 8px; font-size: 12px; white-space: pre-wrap; max-height: 400px; overflow-y: auto;
+    }
+    .element-picker-hint {
+      font-size: 11px; color: var(--muted); margin-top: 8px;
     }
   </style>
 </head>
@@ -108,6 +178,94 @@
         <button id="test" type="button">Test connection</button>
       </div>
       <p class="hint" id="test-result"></p>
+    </section>
+
+    <section class="card">
+      <h2>Auto-Configure Prompt</h2>
+      <p>Get a one-line prompt that any AI agent can parse to auto-configure MCP connection.</p>
+      
+      <div class="prompt-box" id="prompt-display" readonly>
+        Generating config...
+      </div>
+      
+      <div class="row" style="margin-top: 12px;">
+        <button id="copy-prompt">Copy Prompt</button>
+        <span id="copy-status"></span>
+      </div>
+      
+      <button id="reset">Reset to Defaults</button>
+      <p class="hint">
+        <a href="https://github.com/xyro-nyx/sentient-override" target="_blank" rel="noopener">
+          GitHub repo
+        </a> for build instructions.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Safety & Confirmation</h2>
+      <p>Control how the extension handles sensitive actions and confirms risky operations.</p>
+      
+      <div class="safety-toggle">
+        <span>Safety Guards:</span>
+        <button class="toggle-btn active" id="safety-on">On</button>
+        <button class="toggle-btn inactive" id="safety-off">Off</button>
+      </div>
+      
+      <div class="confirmation-mode" style="margin: 16px 0;">
+        <span>Confirmation Mode:</span>
+        <div class="mode-option active" data-mode="auto">Auto (all actions run without confirmation)</div>
+        <div class="mode-option" data-mode="semi-auto">Semi-auto (risky actions only)</div>
+        <div class="mode-option" data-mode="full">Full (all actions confirm)</div>
+      </div>
+      
+      <div class="safety-rules" id="safety-rules">
+        <div class="safety-rule critical">Rate limit: 1 action per second</div>
+        <div class="safety-rule">Max consecutive actions: 10 before confirmation</div>
+        <div class="safety-rule">Always confirm: payment, password, delete, form submit</div>
+      </div>
+      
+      <p class="hint">
+        <a href="https://github.com/xyro-nyx/sentient-override" target="_blank" rel="noopener">
+          GitHub repo
+        </a> for safety configuration details.
+      </p>
+    </section>
+
+    <section class="card clipboard-section">
+      <h2>Clipboard Management</h2>
+      <p>Copy text from web pages to AI, paste back into forms. Works on both Firefox and Chromium.</p>
+      
+      <div style="margin: 12px 0;">
+        <button class="clipboard-btn" id="copy-text-btn">Copy Element Text</button>
+        <button class="clipboard-btn" id="copy-selection-btn">Copy Page Selection</button>
+        <button class="clipboard-btn" id="paste-text-btn">Paste into Active Field</button>
+      </div>
+      
+      <div class="clipboard-status" id="clipboard-status"></div>
+      
+      <p class="hint">
+        <strong>copy_text:</strong> Copies selected element text or full page selection to clipboard.<br>
+        <strong>paste_text:</strong> Pastes clipboard content into the currently focused form field.<br>
+        <small>Uses standard <code>navigator.clipboard</code> API - works on Firefox & Chromium.</small>
+      </p>
+    </section>
+
+    <section class="card element-picker-section">
+      <h2>Element Picker + Screenshots</h2>
+      <p>Annotate page elements with numeric refs (e1, e2, e3, ...). Use "click element e3" or "type into e5" commands.</p>
+      
+      <div style="margin: 12px 0;">
+        <button class="element-picker-btn" id="pick-elements-btn">Pick Elements (Text Mode)</button>
+        <button class="element-picker-btn" id="pick-interactive-btn">Pick Interactive Elements</button>
+      </div>
+      
+      <div id="element-picker-result" class="element-picker-result" style="display: none;"></div>
+      
+      <p class="element-picker-hint">
+        After picking elements, you can use tools like:<br>
+        <code>click { ref: "e3" }</code>, <code>type { text: "...", selector: "e5" }</code>, <code>fill { ref: "e2", value: "text" }</code><br>
+        <small>Use <code>get_picker_state</code> to see current element references.</small>
+      </p>
     </section>
 
     <section class="card">
