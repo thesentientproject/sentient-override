@@ -356,6 +356,10 @@ async function dispatchRun(tool, args) {
     case "status":
       return { ok: true, linked: true, version: EXT_VERSION, tools: TOOL_NAMES };
 
+    case "wakeup":
+      // Safe no-op: the round trip through /poll proves the event page is alive.
+      return { ok: true, version: EXT_VERSION, tools: TOOL_NAMES, time: Date.now() };
+
     case "tabs": {
       if (args.action === "new" || (!args.action && args.url)) {
         const tab = await createTab(args.url || "about:blank", args.active);
@@ -832,6 +836,8 @@ function getPickerStateFn() {
 
 // Add to TOOL_NAMES
 TOOL_NAMES.push("element_picker", "get_picker_state");
+// Wake-up command: lets an agent prove the extension is alive after Android froze it in the background.
+TOOL_NAMES.push("wakeup");
 
 // Extend run function
 async function pickerRun(tool, args) {

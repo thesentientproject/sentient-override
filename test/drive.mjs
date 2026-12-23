@@ -76,7 +76,7 @@ check("initialize", !!init.result, init.result?.serverInfo?.name || JSON.stringi
 
 const list = await rpc("tools/list", {});
 const names = ((list.result && list.result.tools) || []).map((t) => t.name);
-const README_TOOLS = ["status","navigate","tabs","snapshot","get_text","scroll","click","fill","type","press","wait_for","screenshot","copy_text","paste_text","element_picker","get_picker_state"];
+const README_TOOLS = ["status","wakeup","navigate","tabs","snapshot","get_text","scroll","click","fill","type","press","wait_for","screenshot","copy_text","paste_text","element_picker","get_picker_state"];
 const missing = README_TOOLS.filter((t) => !names.includes(t));
 check("tools/list == README", missing.length === 0, `${names.length} tools, missing: ${missing.length ? missing.join(",") : "none"}`);
 
@@ -84,6 +84,10 @@ check("tools/list == README", missing.length === 0, `${names.length} tools, miss
 const st = await call("status");
 check("status", st.ok && st.value?.linked === true && st.value?.extension?.version === "0.2.1",
   st.ok ? `linked=${st.value.linked} ext=${st.value.extension?.version} port=${st.value.port}` : st.error);
+
+const wk = await call("wakeup");
+check("wakeup", wk.ok && wk.value?.ok === true && wk.value?.version === "0.2.1",
+  wk.ok ? `alive, tools=${(wk.value?.tools || []).length}` : wk.error);
 
 // --- open our own tab and wait for the page to actually load ---
 const t = await call("tabs", { action: "new", url: SITE, active: true });

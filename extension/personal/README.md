@@ -44,6 +44,7 @@
 
 | Change | Description |
 |---------|-------------|
+| 🛟 **`wakeup` tool** | Ping the extension to prove its event page is alive — detect Android background freezes and retry safely instead of failing mid-task |
 | 🤖 **Chromium build** | `build.sh` also packs a CRX/zip with a `service_worker` manifest — the same tools run in Chrome, Brave, Opera, Arc, and Vivaldi |
 | 📱 **Firefox for Android** | Unguarded `browser.windows`/`browser.sessions` calls no longer kill the script on Android; the settings page gets a touch-friendly layout |
 | 🧰 **Seven tools repaired** | `scroll`, `click`, `fill`, `type`, `press`, `copy_text`, and `paste_text` failed because injected functions lost their helper — now inlined |
@@ -250,6 +251,7 @@ console.log('Navigation result:', result);
 | Tool | Description | Example Command |
 |------|-------------|-----------------|
 | `status` | Check connection, capabilities, queue | `{"tool": "status", "params": {}}` |
+| `wakeup` | Prove the extension is alive / wake it from background freeze | `{"tool": "wakeup", "params": {}}` |
 | `tabs` | List, new, close, activate, restore tabs | `{"tool": "tabs", "params": {"action": "list"}}` |
 | `navigate` | Go to URL with settle wait | `{"tool": "navigate", "params": {"url": "https://example.com"}}` |
 | `snapshot` | List interactive elements with refs | `{"tool": "snapshot", "params": {}}` |

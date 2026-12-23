@@ -43,7 +43,7 @@ let proxyMode = false;
 
 const LEGACY_TOOLS = ["status", "tabs", "navigate", "snapshot", "click", "fill", "type", "press", "wait_for", "screenshot"];
 // Tools (or tab actions) that only the custom extension implements.
-const GATED_TOOLS = new Set(["get_text", "scroll"]);
+const GATED_TOOLS = new Set(["get_text", "scroll", "wakeup"]);
 const GATED_TAB_ACTIONS = new Set(["activate", "restore", "recent"]);
 
 const TOOL_TIMEOUTS = { navigate: 60000, snapshot: 60000, get_text: 60000, screenshot: 60000, scroll: 30000, wait_for: 45000 };
@@ -74,6 +74,7 @@ async function waitForConnection(timeoutMs) {
 
 const TOOLS = [
   { name: "status", description: "Check whether the Firefox extension is connected (answered locally by the companion).", inputSchema: { type: "object", properties: {} } },
+  { name: "wakeup", description: "Ping the extension over its long-poll channel: proves the event page is alive and kicks its Android background poll. Safe no-op — call it to check liveness or before retrying tools after a freeze.", inputSchema: { type: "object", properties: {} } },
   {
     name: "tabs",
     description: "List (all windows), open, close, activate (bring to front), or restore recently closed tabs. action: list (default), new, close, activate, restore, recent.",
