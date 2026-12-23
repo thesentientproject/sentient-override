@@ -12,3 +12,22 @@ find extension/personal -exec touch -t 202601010000 {} +
 rm -f sentient-override-firefox.xpi
 (cd extension/personal && zip -q -r -X ../../sentient-override-firefox.xpi .)
 echo "Built sentient-override-firefox.xpi"
+
+# Chromium build: identical sources, manifest v3 service-worker background,
+# packed as a real CRX3 (tools/make-crx.mjs signs it with crx-key.pem).
+rm -rf build/chromium
+mkdir -p build/chromium
+cp -rp extension/personal/. build/chromium/
+python3 - <<'PYEOF'
+import json
+with open("extension/personal/manifest.json") as f:
+    manifest = json.load(f)
+manifest["background"] = {"service_worker": "background.js"}
+with open("build/chromium/manifest.json", "w") as f:
+    json.dump(manifest, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PYEOF
+rm -f sentient-override-chromium.zip sentient-override-chromium.crx
+(cd build/chromium && zip -q -r -X ../../sentient-override-chromium.zip .)
+node tools/make-crx.mjs sentient-override-chromium.zip sentient-override-chromium.crx crx-key.pem
+echo "Built sentient-override-chromium.zip + sentient-override-chromium.crx"

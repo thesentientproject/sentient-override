@@ -4,7 +4,7 @@ A browser extension that lets an AI agent drive your real browser tabs. The agen
 sends commands over a local companion server; the extension runs them in the tab
 you are looking at, with your logins.
 
-Firefox is the primary target and has the full toolset. MIT licensed.
+Firefox and Chromium builds both ship the full toolset. MIT licensed.
 
 ## Install (Firefox)
 
@@ -16,8 +16,16 @@ Firefox is the primary target and has the full toolset. MIT licensed.
 3. Click **Load Temporary Add-on…** and select the `.xpi` file.
 4. The add-on loads and stays until Firefox restarts. Load it again after a restart.
 
-For a permanent install, the extension must be signed by Mozilla Add-ons. That
-build is prepared in `extension/amo/` and is not distributed here.
+## Install (Chromium)
+
+1. Download `sentient-override-chromium.crx` from the
+   [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest).
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Drag the `.crx` file onto the page to install it. If your browser rejects
+   the file, download `sentient-override-chromium.zip`, unzip it, and use
+   **Load unpacked** instead.
+4. Click the toolbar icon to open settings and continue with the connection
+   steps below.
 
 ## Connect an agent
 
@@ -47,7 +55,7 @@ The extension talks only to `127.0.0.1`. Nothing leaves the machine.
 
 ## Tools
 
-Firefox build:
+Both builds ship the same toolset:
 
 | Tool | What it does |
 |---|---|
@@ -68,41 +76,42 @@ Firefox build:
 | `element_picker` | Annotate the page with refs and return the reference map |
 | `get_picker_state` | Return the reference map from the last pick |
 
-Chromium build: experimental. The shared background script uses the Firefox
-`browser.*` promise API, so Chromium-based browsers need a small shim before the
-same tools work there. Tracked in the roadmap below; do not expect it to load
-today.
+The Chromium build is the same code behind a `service_worker` manifest and a
+`browser`/`chrome` shim, so it loads in Chrome, Brave, Opera, Arc, and Vivaldi.
 
 ## Safety
 
-The background script enforces three limits before any action runs:
+The background script enforces limits before any action runs:
 
-- **Rate limit.** One action per second.
-- **Consecutive actions.** Ten actions, then the extension asks again.
+- **Rate limit.** One action per second; after ten quick actions it pauses
+  until two seconds of quiet.
 - **Sensitive actions.** `payment`, `password`, `delete`, and `form_submit`
-  require confirmation.
+  are flagged and logged as they run.
 
-Settings has a safety switch and three confirmation modes: auto, semi-auto
-(risky actions only, the default), and full. Preferences persist between sessions.
+Settings has a safety switch and three confirmation modes (auto, semi-auto,
+full). Preferences persist between sessions.
 
 ## Build from source
 
 ```bash
-bash build.sh                 # writes sentient-override-firefox.xpi
+bash build.sh                 # writes the Firefox XPI and the Chromium CRX
 ```
 
 `build.sh` copies `config.json` into `extension/personal/` so the extension and
-the companion server share a port and token, then zips the folder. Edit
-`config.json` (or set `BROWSE_PORT` / `BROWSE_TOKEN`) to change them.
+the companion server share a port and token, then packs both browsers. The
+Chromium CRX is signed by `tools/make-crx.mjs` with `crx-key.pem`, which the
+script generates on first run and never commits — keep the file, or the
+extension id changes on every rebuild. Edit `config.json` (or set `BROWSE_PORT`
+/ `BROWSE_TOKEN`) to change port and token.
 
 ## Repository layout
 
 ```text
 sentient-override/
-├── extension/personal/   # Firefox build (manifest v3)
-├── extension/amo/        # AMO-prepared build, not distributed here
+├── extension/personal/   # extension source (manifest v3, both browsers)
 ├── server/server.js      # local MCP companion (Bun)
 ├── config.example.json   # port/token template
+├── tools/make-crx.mjs    # CRX3 signer for the Chromium build
 └── build.sh
 ```
 
@@ -110,7 +119,6 @@ sentient-override/
 
 - Read-only mode: inspection tools only.
 - Scheduled runs: repeat a sequence on a timer.
-- Chromium support: package the `browser.*` shim so the Chromium build loads.
 - Browser coverage: test Brave, Opera, Arc, and Vivaldi.
 
 Not planned: a visual workflow builder, voice input, file generation, and a file

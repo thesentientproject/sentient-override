@@ -1,3 +1,5 @@
+const browser = globalThis.browser ?? globalThis.chrome;
+
 (async () => {
   const response = await fetch(browser.runtime.getURL("config.json"));
   const baked = await response.json();
@@ -217,7 +219,7 @@
     const port = Number(portInput.value) || 19989;
     const token = tokenInput.value.trim() || "browse-firefox-local";
     const suffix = Math.random().toString(36).substring(2, 8).toUpperCase();
-    return `SENTIENT_OVERRIDE:port=${port};token=${token};ver=0.2.0;suffix=${suffix}`;
+    return `SENTIENT_OVERRIDE:port=${port};token=${token};ver=0.2.1;suffix=${suffix}`;
   }
 
   function displayConfigPrompt() {
@@ -305,7 +307,7 @@
   });
 
   // --- Safety toggle buttons ---
-  safetyOn.addEventListener("click", () => {
+  safetyOn.addEventListener("click", async () => {
     safetyOn.classList.add("active");
     safetyOff.classList.remove("active");
     await browser.storage.local.set({ safety: { enabled: true } });
@@ -315,7 +317,7 @@
     setTimeout(() => { saved.textContent = ""; }, 2500);
   });
 
-  safetyOff.addEventListener("click", () => {
+  safetyOff.addEventListener("click", async () => {
     safetyOn.classList.remove("active");
     safetyOff.classList.add("active");
     await browser.storage.local.set({ safety: { enabled: false } });

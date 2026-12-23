@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sentient Override",
   "version": "0.2.1",
-  "description": "Let an AI agent drive your real Firefox tabs over a local MCP companion: navigate, snapshot, click, fill, type, scroll, screenshot, clipboard, and element picker.",
+  "description": "Let an AI agent drive your real browser tabs over a local MCP companion: navigate, snapshot, click, fill, type, scroll, screenshot, clipboard, and element picker.",
   "icons": {
     "16": "icons/16.png",
     "48": "icons/48.png",
@@ -14,7 +14,9 @@
     "storage",
     "activeTab",
     "alarms",
-    "sessions"
+    "sessions",
+    "clipboardRead",
+    "clipboardWrite"
   ],
   "host_permissions": [
     "<all_urls>"

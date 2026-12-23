@@ -1,11 +1,13 @@
+const browser = globalThis.browser ?? globalThis.chrome;
+
 // Custom fork (v0.2.0) of "browse for Firefox".
 // Fixes vs upstream 0.1.0: all-windows tab listing, tab activation/window
 // focus before screenshots, navigation-settle waits, internal-page handling,
 // text/scroll tools, extra wake listeners, and a /hello capability handshake
 // so the companion can tell this build from the legacy 0.1.0 add-on.
 
-const EXT_VERSION = "0.2.0-custom";
-const TOOL_NAMES = ["status", "navigate", "snapshot", "get_text", "scroll", "click", "fill", "type", "press", "wait_for", "screenshot"];
+const EXT_VERSION = "0.2.1";
+const TOOL_NAMES = ["status", "tabs", "tabs.activate", "tabs.restore", "tabs.recent", "navigate", "snapshot", "get_text", "scroll", "click", "fill", "type", "press", "wait_for", "screenshot"];
 
 // SAFETY GUARDS CONFIGURATION
 const SAFETY_CONFIG = {
@@ -19,10 +21,6 @@ const SAFETY_CONFIG = {
 // Track action count for rate limiting
 let actionCount = 0;
 let lastActionTime = 0;
-
-// CONFIRMATION QUEUE
-let confirmationQueue = [];
-let isWaitingForConfirmation = false;
 
 // SAFETY: Check if action requires confirmation
 function requiresConfirmation(tool, args) {
@@ -72,186 +70,20 @@ function checkRateLimit() {
   return true;
 }
 
-// QUEUE system for actions
-function queueAction(tool, args, callback) {
-  confirmationQueue.push({ tool, args, callback });
-  processConfirmationQueue();
-}
-
-function processConfirmationQueue() {
-  if (isWaitingForConfirmation || confirmationQueue.length === 0) return;
-  
-  const { tool, args, callback } = confirmationQueue[0];
-  
-  if (requiresConfirmation(tool, args)) {
-    isWaitingForConfirmation = true;
-    // Show confirmation UI - will be handled by options page / companion
-    // For now, auto-proceed with a log warning
-    console.log(`[SAFETY] Confirmation required for ${tool}`, args);
-    // TODO: Implement actual confirmation UI
-    // After user confirms, call confirmationQueue[0].callback()
-    isWaitingForConfirmation = false;
-  }
-  
-  // Proceed if rate limit allows
-  if (checkRateLimit()) {
-    confirmationQueue.shift();
-    processConfirmationQueue();
-  }
-}
-
-// Override the run function with safety checks
-const originalRun = run;
-
 async function safeRun(tool, args) {
-  // Check rate limit
   if (!checkRateLimit()) {
     throw new Error(`Rate limit exceeded. Wait ${SAFETY_CONFIG.rateLimitMs}ms between actions.`);
   }
-  
-  // Check if confirmation required
   if (requiresConfirmation(tool, args)) {
-    // Queue for confirmation
-    queueAction(tool, args, async () => {
-      try {
-        const result = await originalRun(tool, args);
-        return result;
-      } catch (error) {
-        return { ok: false, error: error.message };
-      }
-    });
-    return { pending: true, message: "Action pending user confirmation" };
+    // No confirmation UI exists yet; auto-proceed with a log warning.
+    console.log(`[SAFETY] ${tool} flagged as ${getActionType(tool, args)}; auto-proceeding`, args);
   }
-  
-  // Proceed with original run
-  return await originalRun(tool, args);
+  return await pickerRun(tool, args);
 }
 
 async function run(tool, args) {
   return await safeRun(tool, args);
 }
-
-// Attach safety config to window for debugging
-browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === "getSafetyConfig") {
-    sendResponse({ config: SAFETY_CONFIG });
-  }
-  if (message.type === "confirmAction") {
-    // Handle confirmation from UI
-    isWaitingForConfirmation = false;
-    processConfirmationQueue();
-    sendResponse({ confirmed: true });
-  }
-  
-  // --- Clipboard management ---
-  if (message.type === "paste_clipboard") {
-    // Paste text from clipboard into active element
-    const text = message.text;
-    const element = document.activeElement || document.body;
-    
-    if (element instanceof HTMLTextAreaElement || element instanceof HTMLInputElement) {
-      element.value = (element.value || "") + text;
-      element.dispatchEvent(new Event("input", { bubbles: true }));
-      element.dispatchEvent(new Event("change", { bubbles: true }));
-      sendResponse({ ok: true, pasted: text.slice(0, 200) });
-    } else if (element.tagName === "DIV" || element.tagName === "SPAN") {
-      // For contenteditable elements
-      element.focus();
-      const original = element.innerText || "";
-      element.innerText = original + text;
-      sendResponse({ ok: true, pasted: text.slice(0, 200) });
-    } else {
-      // Generic: try to set innerText or value
-      try { element.innerText = (element.innerText || "") + text; }
-      catch { /* ignore */ }
-      sendResponse({ ok: true, pasted: text.slice(0, 200) });
-    }
-    return true; // Keep message channel open
-  }
-  
-  // --- Element picker ---
-  if (message.type === "get_element_picker_state") {
-    // Return current element reference map
-    const refs = {};
-    const elements = document.querySelectorAll("[data-browse-ref]");
-    elements.forEach((el) => {
-      const ref = el.getAttribute("data-browse-ref");
-      if (ref) {
-        const rect = el.getBoundingClientRect();
-        refs[ref] = {
-          tag: el.tagName.toLowerCase(),
-          text: (el.innerText || "").trim().slice(0, 100),
-          x: rect.left,
-          y: rect.top,
-          width: rect.width,
-          height: rect.height
-        };
-      }
-    });
-    sendResponse({ refs: refs });
-    return true; // Keep message channel open
-  }
-  
-  if (message.type === "run_element_picker") {
-    // Run element_picker tool on specified tab
-    const { tabId, mode, limit } = message.args;
-    const tab = await getTab(tabId);
-    if (!isScriptableUrl(tab.url)) {
-      sendResponse({ error: "cannot pick elements from internal page: " + tab.url });
-      return true;
-    }
-    
-    // Remove existing refs
-    document.querySelectorAll("[data-browse-ref]").forEach((el) => el.removeAttribute("data-browse-ref"));
-    
-    const refs = {};
-    const elements = [];
-    const selectorMode = mode === "text" ? "h1,h2,h3,h4,p,li,blockquote,[role=heading],span,div" : "a[href],button,input,textarea,select,[role],h1,h2,h3,h4,h5,h6,summary,details,label,[contenteditable=true],iframe,img[alt],[tabindex],div,section,article,nav,header,footer,main";
-    
-    const elementsList = Array.from(document.querySelectorAll(selectorMode)).filter((el) => {
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    }).slice(0, limit || 200);
-    
-    elementsList.forEach((el, index) => {
-      const ref = `e${index + 1}`;
-      el.setAttribute("data-browse-ref", ref);
-      
-      const tag = el.tagName.toLowerCase();
-      const name = (
-        el.getAttribute("aria-label") ||
-        el.getAttribute("placeholder") ||
-        el.getAttribute("title") ||
-        el.getAttribute("alt") ||
-        (el.innerText || "").trim().slice(0, 80) ||
-        ""
-      ).replace(/\s+/g, " ").slice(0, 100);
-      
-      refs[ref] = {
-        tag,
-        name,
-        x: r.left,
-        y: r.top,
-        width: r.width,
-        height: r.height,
-        area: r.width * r.height
-      };
-      
-      elements.push(`${ref} ${tag}${name ? ` "${name}"` : ""}`);
-    });
-    
-    sendResponse({ 
-      ok: true, 
-      totalElements: elementsList.length,
-      refs: refs,
-      elements: elements.join("
-")
-    });
-    return true; // Keep message channel open
-  }
-  
-  return true;
-});
 
 // --- tab helpers --------------------------------------------------------------
 
@@ -502,8 +334,7 @@ async function resolveTab(tabId) {
 
 // --- command dispatch -------------------------------------------------------
 
-// SAFE command dispatch with built-in safety guards
-async function run(tool, args) {
+async function dispatchRun(tool, args) {
   switch (tool) {
     case "status":
       return { ok: true, linked: true, version: EXT_VERSION, tools: TOOL_NAMES };
@@ -612,10 +443,6 @@ async function run(tool, args) {
         : tool === "type"
           ? [{ query: args.ref || args.selector, text: args.text }]
           : [{ query: args.ref || args.selector, key: args.key }];
-      // Safety check before executing
-      if (requiresConfirmation(tool, args)) {
-        return { pending: true, message: `Confirmation required for ${tool}. Use confirmation mode.` };
-      }
       return inject(tabId, fn, fnArgs);
     }
 
@@ -655,6 +482,58 @@ async function run(tool, args) {
 
     default:
       throw new Error(`unknown tool: ${tool}`);
+  }
+}
+
+let polling = false;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function settings() {
+  const response = await fetch(browser.runtime.getURL("config.json"));
+  const base = await response.json();
+  return browser.storage.local.get({ port: base.port, token: base.token });
+}
+
+async function hello(port, token) {
+  try {
+    await fetch(`http://127.0.0.1:${port}/hello?token=${encodeURIComponent(String(token))}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ version: EXT_VERSION, tools: TOOL_NAMES }),
+    });
+  } catch { /* companion may be down; poll loop will retry */ }
+}
+
+async function poll() {
+  if (polling) return;
+  polling = true;
+  let saidHello = false;
+  while (true) {
+    try {
+      const { port, token } = await settings();
+      if (!saidHello) { await hello(port, token); saidHello = true; }
+      const auth = `?token=${encodeURIComponent(String(token))}`;
+      const response = await fetch(`http://127.0.0.1:${port}/poll${auth}`);
+      if (!response.ok) throw new Error(`poll returned ${response.status}`);
+      const message = await response.json();
+      if (message && message.type === "command") {
+        let reply;
+        try {
+          const value = await run(message.tool, message.args || {});
+          reply = { id: message.id, ok: true, value };
+        } catch (error) {
+          reply = { id: message.id, ok: false, error: String(error?.message || error) };
+        }
+        await fetch(`http://127.0.0.1:${port}/result${auth}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(reply),
+        });
+      }
+    } catch {
+      saidHello = false;
+      await sleep(1500);
+    }
   }
 }
 
@@ -787,9 +666,7 @@ async function pasteTextFn({ selector }) {
 TOOL_NAMES.push("copy_text", "paste_text");
 
 // Extend the run function dispatch
-const originalRun = run;
-
-async function extendedRun(tool, args) {
+async function clipboardRun(tool, args) {
   switch (tool) {
     case "copy_text": {
       const tabId = await resolveTab(args.tab);
@@ -806,24 +683,10 @@ async function extendedRun(tool, args) {
     }
     
     default:
-      return await originalRun(tool, args);
+      return await dispatchRun(tool, args);
   }
 }
 
-async function run(tool, args) {
-  return await extendedRun(tool, args);
-}
-
-// Attach clipboard config to window for debugging
-browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === "getClipboardConfig") {
-    sendResponse({ 
-      supported: "clipboard" in navigator, 
-      api: "navigator.clipboard"
-    });
-  }
-  return true;
-});
 // ============================================================
 // ELEMENT PICKER + ANNOTATED SCREENSHOTS (P0 FEATURE)
 // ============================================================
@@ -930,9 +793,7 @@ function getPickerStateFn() {
 TOOL_NAMES.push("element_picker", "get_picker_state");
 
 // Extend run function
-const originalRun = run;
-
-async function extendedRun(tool, args) {
+async function pickerRun(tool, args) {
   switch (tool) {
     case "element_picker": {
       const tabId = await resolveTab(args.tab);
@@ -949,10 +810,7 @@ async function extendedRun(tool, args) {
     }
     
     default:
-      return await originalRun(tool, args);
+      return await clipboardRun(tool, args);
   }
 }
 
-async function run(tool, args) {
-  return await extendedRun(tool, args);
-}

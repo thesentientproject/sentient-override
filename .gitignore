@@ -1,6 +1,9 @@
 # Build output (attach to releases instead)
 *.xpi
 *.crx
+*.zip
+/build/
+/crx-key.pem
 screenshots/
 /local/
 config.json
