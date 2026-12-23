@@ -1,4 +1,4 @@
-# Sentient Override — Firefox v0.2.2
+# Sentient Override — Firefox v0.2.3
 
 This is the **Firefox** version of Sentient Override, built for Firefox Android on Termux/OpenCode. It's an unsigned add‑on, so Firefox Android stable won't install it permanently. Load it as a temporary add‑on via `about:debugging` remote debugging.
 

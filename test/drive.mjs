@@ -82,11 +82,11 @@ check("tools/list == README", missing.length === 0, `${names.length} tools, miss
 
 // --- status ---
 const st = await call("status");
-check("status", st.ok && st.value?.linked === true && st.value?.state === "connected" && st.value?.extension?.version === "0.2.2",
+check("status", st.ok && st.value?.linked === true && st.value?.state === "connected" && st.value?.extension?.version === "0.2.3",
   st.ok ? `state=${st.value.state} ext=${st.value.extension?.version} port=${st.value.port}` : st.error);
 
 const wk = await call("wakeup");
-check("wakeup", wk.ok && wk.value?.ok === true && wk.value?.version === "0.2.2",
+check("wakeup", wk.ok && wk.value?.ok === true && wk.value?.version === "0.2.3",
   wk.ok ? `alive, tools=${(wk.value?.tools || []).length}` : wk.error);
 
 // --- open our own tab and wait for the page to actually load ---

@@ -6,7 +6,7 @@ const browser = globalThis.browser ?? globalThis.chrome;
 // text/scroll tools, extra wake listeners, and a /hello capability handshake
 // so the companion can tell this build from the legacy 0.1.0 add-on.
 
-const EXT_VERSION = "0.2.2";
+const EXT_VERSION = "0.2.3";
 const TOOL_NAMES = ["status", "tabs", "tabs.activate", "tabs.restore", "tabs.recent", "navigate", "snapshot", "get_text", "scroll", "click", "fill", "type", "press", "wait_for", "screenshot"];
 
 // SAFETY GUARDS CONFIGURATION

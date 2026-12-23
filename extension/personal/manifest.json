@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sentient Override",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Drive your browser tabs from an AI agent over a local MCP companion: navigate, click, fill, type, scroll, screenshot, clipboard.",
   "browser_specific_settings": {
     "gecko": {
@@ -21,7 +21,6 @@
     "tabs",
     "scripting",
     "storage",
-    "activeTab",
     "alarms",
     "sessions",
     "clipboardRead",

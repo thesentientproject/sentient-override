@@ -1,4 +1,4 @@
-# Sentient Override — Firefox v0.2.2
+# Sentient Override — Firefox v0.2.3
 
 [![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/network/members)
@@ -12,7 +12,7 @@
 ## 📖 Table of Contents
 
 1. [Quick Overview](#quick-overview)
-2. [What's New in v0.2.2](#whats-new-in-v022)
+2. [What's New in v0.2.3](#whats-new-in-v023)
 3. [Getting Started](#getting-started)
 4. [Installation](#installation)
 5. [Connecting with AI Agents](#connecting-with-ai-agents)
@@ -39,6 +39,13 @@
 **Works with:** OpenCode MCP, Claude Code, any MCP-compatible agent
 
 ---
+
+## 🆕 What's New in v0.2.3
+
+| Change | Description |
+|---------|-------------|
+| 🧹 **Store-ready build** | Every declared permission is now provably used — the unused `activeTab` permission was removed; clicking the toolbar icon still opens settings |
+| 📋 **Launch packaging** | `PRIVACY.md` privacy policy plus paste-ready Firefox (AMO), Chrome Web Store, Edge and Opera listing copy in `store/` |
 
 ## 🆕 What's New in v0.2.2
 
@@ -445,7 +452,7 @@ SOFTWARE.
 firefox extension, android firefox, mcp client, browse for firefox, 
 webextension, automation, screenshot, get_text, scroll, 
 opencode, claude code, ai agent, sentient override, 
-v0.2.2, mozilla addons, chromium, chrome, termux, android automation
+v0.2.3, mozilla addons, chromium, chrome, termux, android automation
 ```
 
 ## 🌐 Viral Elements

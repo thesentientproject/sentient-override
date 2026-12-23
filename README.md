@@ -50,7 +50,7 @@ The extension talks only to `127.0.0.1`. Nothing leaves the machine.
 3. Click **Rotate Config**, then **Copy Prompt**. You get one line:
 
    ```text
-   SENTIENT_OVERRIDE:port=19989;token=<token>;ver=0.2.2;suffix=<suffix>
+   SENTIENT_OVERRIDE:port=19989;token=<token>;ver=0.2.3;suffix=<suffix>
    ```
 
 4. Paste that line into your agent's MCP configuration. Point the agent at the

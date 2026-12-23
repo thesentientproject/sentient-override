@@ -398,7 +398,7 @@ async function handle(message) {
     return rpcResult(id, {
       protocolVersion: params.protocolVersion || "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "browse-firefox", version: "0.2.2" },
+      serverInfo: { name: "browse-firefox", version: "0.2.3" },
     });
   }
   if (method === "tools/list") return rpcResult(id, { tools: TOOLS });
