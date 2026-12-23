@@ -414,7 +414,7 @@ SOFTWARE.
 | **GitHub Discussions** | [discussions/xyro-nyx/firefox-browse-custom](https://github.com/xyro-nyx/firefox-browse-custom/discussions) |
 | **GitHub Issues** | [issues/xyro-nyx/firefox-browse-custom](https://github.com/xyro-nyx/firefox-browse-custom/issues) |
 | **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
-| **Email** | xyro@netmoat.app |
+| **Email** | xyro-nyx@proton.me |
 
 **Before asking**: Check the FAQ, troubleshooting section, and ensure you've followed the installation guide exactly.
 

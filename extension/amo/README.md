@@ -483,7 +483,7 @@ SOFTWARE.
 | **GitHub Discussions** | [discussions/xyro-nyx/firefox-browse-amo](https://github.com/xyro-nyx/firefox-browse-amo/discussions) |
 | **GitHub Issues** | [issues/xyro-nyx/firefox-browse-amo](https://github.com/xyro-nyx/firefox-browse-amo/issues) |
 | **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
-| **Email** | xyro@netmoat.app |
+| **Email** | xyro-nyx@proton.me |
 
 **Before asking**: Check the FAQ, troubleshooting section, and ensure you've followed the installation guide exactly. For AMO-specific questions, reference the "Submitting to Mozilla Add-ons" section.
 

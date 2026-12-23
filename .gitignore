@@ -8,3 +8,4 @@ screenshots/
 /local/
 config.json
 *.build.log
+/logs/

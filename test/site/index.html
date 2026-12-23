@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentient Override Feature Test</title>
+<style>
+  body { font-family: sans-serif; margin: 24px; line-height: 1.5; }
+  .para { margin: 14px 0; }
+  .spacer { height: 900px; background: linear-gradient(#f4f6ff, #e8ecff); }
+  form { display: grid; gap: 10px; max-width: 420px; margin: 24px 0; }
+  input, textarea, select, button { font-size: 16px; padding: 10px; }
+  #bottom { background: #fff3cd; padding: 12px; }
+</style>
+</head>
+<body>
+<h1 id="title">Sentient Override Feature Test</h1>
+<p class="para" id="p1">Paragraph one: reading text from the top of the page.</p>
+<p class="para" id="p2">Paragraph two: snapshot should expose refs for the controls below.</p>
+<p class="para" id="p3">Paragraph three: get_text slices this page by offset and length.</p>
+<div class="spacer">spacer block — scroll past me</div>
+<p class="para" id="p4">Paragraph four: you reached the middle of the page.</p>
+<div class="spacer">second spacer block</div>
+<p id="bottom">BOTTOM_MARKER_TEXT_9f3a — scroll to bottom should bring this into view.</p>
+
+<form id="testform">
+  <label>Name <input id="name" name="name" placeholder="type a name"></label>
+  <label>Message <textarea id="msg" name="msg" placeholder="type a message"></textarea></label>
+  <label>Colour
+    <select id="color" name="color">
+      <option>red</option>
+      <option selected>blue</option>
+      <option>green</option>
+    </select>
+  </label>
+  <button id="submit" type="button">Submit</button>
+</form>
+
+<p><a id="link" href="/second.html">Go to second page</a></p>
+<div id="target">TARGET_ELEMENT_FOR_PICKER_7c2e</div>
+</body>
+</html>

@@ -257,9 +257,13 @@ async function enqueue(tool, args, timeoutMs = 30000) {
 }
 
 async function callExtension(tool, args, timeoutMs = 30000) {
-  const gated = gateError(tool, args);
-  if (gated) throw new Error(gated);
-  if (!proxyMode) return enqueue(tool, args, timeoutMs);
+  // In proxy mode the owner instance holds extensionInfo, so it gates: a local
+  // check here would always see "legacy/unknown" and reject gated tools.
+  if (!proxyMode) {
+    const gated = gateError(tool, args);
+    if (gated) throw new Error(gated);
+    return enqueue(tool, args, timeoutMs);
+  }
   const response = await fetch(
     `http://127.0.0.1:${port}/command?token=${encodeURIComponent(token)}`,
     {
@@ -382,16 +386,27 @@ async function handle(message) {
     try {
       if (name === "status") {
         // Answered locally: works even while the extension sleeps, so callers
-        // can distinguish "companion up" from "extension connected".
-        const value = {
-          ok: true,
-          linked: extensionConnected(),
-          extensionConnected: extensionConnected(),
-          extension: extensionInfo || { version: "legacy/unknown", tools: LEGACY_TOOLS },
-          queued: commandQueue.length,
-          lastPollAgeMs: lastPoll ? Date.now() - lastPoll : null,
-          port,
-        };
+        // can distinguish "companion up" from "extension connected". In proxy
+        // mode the owner holds that state, so read it from there.
+        let value;
+        if (proxyMode) {
+          const health = await fetch(`http://127.0.0.1:${port}/health`)
+            .then((response) => response.json())
+            .catch(() => null);
+          value = health
+            ? { ok: true, linked: health.extensionConnected, extensionConnected: health.extensionConnected, extension: health.extension, queued: health.queued, lastPollAgeMs: health.lastPollAgeMs, port }
+            : { ok: false, linked: false, extensionConnected: false, error: "owner companion unreachable", port };
+        } else {
+          value = {
+            ok: true,
+            linked: extensionConnected(),
+            extensionConnected: extensionConnected(),
+            extension: extensionInfo || { version: "legacy/unknown", tools: LEGACY_TOOLS },
+            queued: commandQueue.length,
+            lastPollAgeMs: lastPoll ? Date.now() - lastPoll : null,
+            port,
+          };
+        }
         return rpcResult(id, { content: contentOf(value), structuredContent: value, isError: false });
       }
       let value = await callExtension(name, params.arguments || {}, TOOL_TIMEOUTS[name] || 30000);

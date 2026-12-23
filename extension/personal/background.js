@@ -168,15 +168,6 @@ function internalPageResult(tab, note) {
 
 // --- injected page functions (serialized by scripting.executeScript) --------
 
-function findElementFn(query) {
-  let element = null;
-  if (query && /^e\d+$/.test(query)) element = document.querySelector(`[data-browse-ref="${query}"]`);
-  if (!element && query) {
-    try { element = document.querySelector(query); } catch { /* invalid selector */ }
-  }
-  return element;
-}
-
 function snapshotFn(limit, mode) {
   if (mode === "text") {
     const selector = "h1,h2,h3,h4,p,li,blockquote,[role=heading]";
@@ -229,6 +220,11 @@ function getTextFn(offset, length) {
 }
 
 function scrollFn({ direction, amount, x, y, query }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const el = findElementFn(query);
   if (el) el.scrollIntoView({ block: "center" });
   else if (direction === "top") window.scrollTo(x || 0, 0);
@@ -246,6 +242,11 @@ function scrollFn({ direction, amount, x, y, query }) {
 }
 
 function clickFn(query) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query);
   if (!element) throw new Error(`element not found: ${query}`);
   element.scrollIntoView?.({ block: "center" });
@@ -254,6 +255,11 @@ function clickFn(query) {
 }
 
 function fillFn({ query, value }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query);
   if (!element) throw new Error(`element not found: ${query}`);
   const prototype = element instanceof HTMLTextAreaElement
@@ -270,6 +276,11 @@ function fillFn({ query, value }) {
 }
 
 function typeFn({ query, text }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query) || document.activeElement || document.body;
   element.focus?.();
   let inserted = false;
@@ -282,6 +293,11 @@ function typeFn({ query, text }) {
 }
 
 function pressFn({ query, key }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query) || document.activeElement || document.body;
   const init = { key, code: key, bubbles: true, cancelable: true };
   element.dispatchEvent(new KeyboardEvent("keydown", init));
@@ -313,12 +329,13 @@ function waitForFn({ text, selector, urlContains, timeout }) {
   });
 }
 
-async function inject(tabId, func, args = [], world = "ISOLATED") {
+async function inject(tabId, func, args = []) {
+  // No `world` key: ISOLATED is already the default, and older Chromium and
+  // Firefox builds reject the key outright, which would kill every tool.
   const results = await browser.scripting.executeScript({
     target: { tabId: Number(tabId) },
     func,
     args,
-    world,
   });
   if (!results || !results.length) throw new Error("no result from tab");
   if (results[0].error) throw new Error(results[0].error.message || String(results[0].error));
@@ -356,6 +373,9 @@ async function dispatchRun(tool, args) {
         return { activated: tabId, windowId: tab.windowId, url: tab.url };
       }
       if (args.action === "recent") {
+        if (!browser.sessions?.getRecentlyClosed) {
+          throw new Error("tabs.recent requires the sessions API, which Firefox for Android does not implement");
+        }
         const closed = await browser.sessions.getRecentlyClosed({ maxResults: 10 });
         return {
           recentlyClosed: closed.map((s, i) => ({
@@ -367,6 +387,9 @@ async function dispatchRun(tool, args) {
         };
       }
       if (args.action === "restore") {
+        if (!browser.sessions?.getRecentlyClosed) {
+          throw new Error("tabs.restore requires the sessions API, which Firefox for Android does not implement");
+        }
         const closed = await browser.sessions.getRecentlyClosed({ maxResults: 10 });
         const pick = args.sessionId
           ? closed.find((s) => s.sessionId === args.sessionId)
@@ -543,14 +566,22 @@ browser.alarms.create("browse-poll", { periodInMinutes: 0.25 });
 browser.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "browse-poll") poll();
 });
-browser.runtime.onInstalled.addListener(poll);
+browser.runtime.onInstalled.addListener((details) => {
+  poll();
+  // Open setup on first install only — reopening on every update would be noise.
+  if (details?.reason === "install") {
+    browser.runtime.openOptionsPage?.().catch(() => {});
+  }
+});
 browser.runtime.onStartup?.addListener(poll);
 browser.tabs.onCreated.addListener(() => poll());
 browser.tabs.onActivated.addListener(() => poll());
 browser.tabs.onUpdated.addListener((_tabId, changeInfo) => {
   if (changeInfo.status === "complete") poll();
 });
-browser.windows.onFocusChanged.addListener(() => poll());
+// browser.windows does not exist on Firefox for Android; touching it at
+// top level would throw during script evaluation and kill this whole file.
+browser.windows?.onFocusChanged?.addListener(() => poll());
 browser.action?.onClicked.addListener(() => {
   poll();
   browser.runtime.openOptionsPage?.().catch(() => {});
@@ -569,6 +600,11 @@ async function copyTextFn({ ref, mode }) {
   const modeIsElement = mode === "element";
   
   if (modeIsElement && ref) {
+    // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+    const findElementFn = (q) => {
+      if (!q) return null;
+      try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+    };
     const element = findElementFn(ref);
     if (!element) throw new Error(`element not found: ${ref}`);
     await navigator.clipboard.writeText(element.innerText || element.value || "");
@@ -620,6 +656,11 @@ async function pasteTextFn({ selector }) {
   
   if (selector) {
     // Paste into specific element
+    // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+    const findElementFn = (q) => {
+      if (!q) return null;
+      try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+    };
     targetElement = findElementFn(selector);
     if (!targetElement) throw new Error(`element not found: ${selector}`);
   } else {

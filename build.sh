@@ -23,6 +23,9 @@ import json
 with open("extension/personal/manifest.json") as f:
     manifest = json.load(f)
 manifest["background"] = {"service_worker": "background.js"}
+# browser_specific_settings is Firefox-only; Chromium ignores it, and stripping
+# it keeps the CRX manifest valid for every Chromium-based store and browser.
+manifest.pop("browser_specific_settings", None)
 with open("build/chromium/manifest.json", "w") as f:
     json.dump(manifest, f, indent=2, ensure_ascii=False)
     f.write("\n")

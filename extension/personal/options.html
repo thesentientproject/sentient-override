@@ -9,6 +9,10 @@
       color-scheme: light dark;
       --bg: #f7f7f8;
       --card: #ffffff;
+      --surface-2: #eef0f5;
+      --surface-3: #f9fafb;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
       --text: #1c1c1e;
       --muted: #6b7280;
       --border: #e5e7eb;
@@ -21,6 +25,10 @@
       :root {
         --bg: #151518;
         --card: #1f1f23;
+        --surface-2: #26262c;
+        --surface-3: #232329;
+        --ok-bg: #10281d;
+        --ok-border: #1d4a33;
         --text: #f3f4f6;
         --muted: #9ca3af;
         --border: #33333a;
@@ -38,9 +46,8 @@
     main { max-width: 620px; margin: 0 auto; }
     header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
     .mark {
-      width: 40px; height: 40px; border-radius: 11px; flex: none;
-      background: linear-gradient(145deg, var(--accent), #a855f7);
-      display: grid; place-items: center; color: white; font-weight: 700; font-size: 18px;
+      width: 44px; height: 44px; border-radius: 12px; flex: none;
+      display: block;
     }
     h1 { font-size: 19px; margin: 0; letter-spacing: -0.2px; }
     .sub { color: var(--muted); margin: 2px 0 0; font-size: 13px; }
@@ -109,15 +116,15 @@
       background: var(--accent); color: white; border-color: var(--accent);
     }
     .mode-option:hover:not(.active) {
-      background: #e5e7eb;
+      background: var(--surface-2);
     }
     .safety-rules {
       margin-top: 12px;
       max-height: 300px; overflow-y: auto;
     }
     .safety-rule {
-      padding: 8px 12px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
-      font-size: 12px; color: #6b7280;
+      padding: 8px 12px; background: var(--surface-3); border-bottom: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
     }
     .safety-rule.critical { color: var(--err); font-weight: 600; }
     /* Clipboard new styles */
@@ -144,21 +151,42 @@
     }
     .element-picker-btn.running { background: var(--ok); }
     .element-picker-result {
-      margin-top: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0;
+      margin-top: 12px; padding: 12px; background: var(--ok-bg); border: 1px solid var(--ok-border);
       border-radius: 8px; font-size: 12px; white-space: pre-wrap; max-height: 400px; overflow-y: auto;
     }
     .element-picker-hint {
       font-size: 11px; color: var(--muted); margin-top: 8px;
+    }
+
+    .help-lead { margin: 0 0 12px; color: var(--muted); }
+    .help-email { margin: 0; font-size: 15px; }
+    .help-email a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .help-email a:hover { text-decoration: underline; }
+
+    /* Firefox for Android opens options_ui in a tab on a narrow screen. */
+    @media (max-width: 640px) {
+      body { padding: 20px 14px; }
+      main { max-width: none; }
+      .card { padding: 18px 16px; border-radius: 12px; }
+      header { margin-bottom: 18px; }
+      h1 { font-size: 17px; }
+      /* Keep controls at a tappable size and stop the button rows overflowing. */
+      .row { flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      button { padding: 12px 16px; flex: 1 1 auto; min-height: 44px; }
+      .mode-option, .toggle-btn { min-height: 44px; display: flex; align-items: center; }
+      .clipboard-btn, .element-picker-btn { width: 100%; margin: 6px 0; min-height: 44px; }
+      .prompt-box { font-size: 11px; word-break: break-all; }
+      code { word-break: break-all; }
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <div class="mark">b</div>
+      <img class="mark" src="icons/128.png" alt="Sentient Override">
       <div>
         <h1>Sentient Override</h1>
-        <p class="sub">MCP-driven Firefox tab control for AI agents</p>
+        <p class="sub">MCP-driven browser tab control for AI agents</p>
       </div>
     </header>
 
@@ -170,12 +198,13 @@
 
       <label for="token">Token</label>
       <input id="token" type="text" autocomplete="off" spellcheck="false" value="browse-firefox-local">
-      <p class="hint">Generated when you click <strong>Rotate Config</code>. Printed for agent config.</p>
+      <p class="hint">Generated when you click <strong>Rotate Config</strong>. Printed for agent config.</p>
 
       <div class="row">
         <button id="save">Save</button>
         <button id="rotate">Rotate Config</button>
         <button id="test" type="button">Test connection</button>
+        <span id="saved"></span>
       </div>
       <p class="hint" id="test-result"></p>
     </section>
@@ -269,27 +298,6 @@
     </section>
 
     <section class="card">
-      <h2>Auto-Configure Prompt</h2>
-      <p>Get a one-line prompt that any AI agent can parse to auto-configure MCP connection.</p>
-      
-      <div class="prompt-box" id="prompt-display" readonly>
-        Generating config...
-      </div>
-      
-      <div class="row" style="margin-top: 12px;">
-        <button id="copy-prompt">Copy Prompt</button>
-        <span id="copy-status"></span>
-      </div>
-      
-      <button id="reset">Reset to Defaults</button>
-      <p class="hint">
-        <a href="https://github.com/xyro-nyx/sentient-override" target="_blank" rel="noopener">
-          GitHub repo
-        </a> for build instructions.
-      </p>
-    </section>
-
-    <section class="card">
       <h2>Setup</h2>
       <ol class="steps">
         <li>Run <code>bun server/server.js</code> from the project folder.</li>
@@ -297,6 +305,14 @@
         <li>Paste the prompt into your AI agent's MCP configuration.</li>
         <li>The agent will auto-connect to your Firefox tabs.</li>
       </ol>
+    </section>
+
+    <section class="card">
+      <h2>Help</h2>
+      <p class="help-lead">
+        Something not working? Email me the companion log output and the page URL you were on — that is usually enough to reproduce it.
+      </p>
+      <p class="help-email"><a href="mailto:xyro-nyx@proton.me">xyro-nyx@proton.me</a></p>
     </section>
   </main>
   <script src="options.js"></script>
