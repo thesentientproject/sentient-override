@@ -110,7 +110,6 @@ extension id changes on every rebuild. Edit `config.json` (or set `BROWSE_PORT`
 ```text
 sentient-override/
 ├── extension/personal/   # extension source (manifest v3, both browsers)
-├── extension/amo/        # AMO submission variant (same code, store metadata)
 ├── server/server.js      # local MCP companion (Bun)
 ├── config.example.json   # port/token template
 ├── tools/make-crx.mjs    # CRX3 signer for the Chromium build

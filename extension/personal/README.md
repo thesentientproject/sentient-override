@@ -123,7 +123,6 @@
 ### Option 1: Download Pre-built XPI (Easiest)
 
 - **Personal sideload**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest)
-- **AMO‑prepared**: [sentient-override-amo.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest) (ready for Mozilla Add-ons submission)
 
 ### Option 2: Build from Source
 
@@ -338,9 +337,7 @@ console.log('Navigation result:', result);
 ## ❓ FAQ
 
 ### Q: Do I need to reinstall the extension after each Firefox restart?
-**A:** Temporary add-ons are removed on Firefox restart. For persistent use, either:
-- Re-load via `about:debugging` after each restart, OR
-- Use the AMO-signed version (under review) which auto-updates
+**A:** Temporary add-ons are removed on Firefox restart — re-load the add-on via `about:debugging` after each restart.
 
 ### Q: Can I use this on desktop Firefox too?
 **A:** Yes! The extension works on desktop Firefox + Linux/macOS/Windows. The companion server runs the same way.
