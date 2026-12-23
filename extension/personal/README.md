@@ -130,7 +130,7 @@
 
 ### Option 1: Download Pre-built XPI (Easiest)
 
-- **Firefox XPI**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest)
+- **Firefox XPI**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest) — if Firefox rejects it as corrupt, download `sentient-override-firefox.zip`, unzip, and pick the `manifest.json` inside
 
 ### Option 2: Build from Source
 

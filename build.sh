@@ -13,6 +13,11 @@ rm -f sentient-override-firefox.xpi
 (cd extension/personal && zip -q -r -X ../../sentient-override-firefox.xpi .)
 echo "Built sentient-override-firefox.xpi"
 
+# Same content as a plain .zip: the fallback for downloads Firefox rejects.
+rm -f sentient-override-firefox.zip
+(cd extension/personal && zip -q -r -X ../../sentient-override-firefox.zip .)
+echo "Built sentient-override-firefox.zip"
+
 # Chromium build: identical sources, manifest v3 service-worker background,
 # packed as a real CRX3 (tools/make-crx.mjs signs it with crx-key.pem).
 rm -rf build/chromium

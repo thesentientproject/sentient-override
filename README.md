@@ -17,7 +17,10 @@ the extension notifies you when it connects, reconnects, or is lost.
 1. Download `sentient-override-firefox.xpi` from the
    [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest).
    Keep the `.xpi` extension. Firefox only accepts add-ons whose name ends in
-   `.xpi`; a download that arrives as `.zip` is rejected as corrupt.
+   `.xpi`; a download that arrives as `.zip` is rejected as corrupt. If the
+   `.xpi` still loads as corrupt, grab `sentient-override-firefox.zip` instead,
+   unzip it, and select the `manifest.json` inside the folder when Firefox
+   asks for the add-on file.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on…** and select the `.xpi` file.
 4. The add-on loads and stays until Firefox restarts. Load it again after a restart.
