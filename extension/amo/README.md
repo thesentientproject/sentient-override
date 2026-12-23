@@ -1,8 +1,8 @@
-# browse for Firefox (AMO-prepared) v0.2.0
+# Sentient Override — AMO-prepared build v0.2.1
 
-[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/firefox-browse-amo?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse-amo/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/firefox-browse-amo?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse-amo/network/members)
-[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/firefox-browse-amo?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse-amo/watchers)
+[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/network/members)
+[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/sentient-override?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/watchers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Twitter: @xyro_nyx](https://img.shields.io/twitter/follow/xyro_nyx?style=for-the-badge&label=Follow&color=1da1f)](https://twitter.com/xyro_nyx)
 [![Mozilla AMO](https://img.shields.io/badge/AMO-Prepared-brightgreen?style=for-the-badge&label=Mozilla%20AMO&color=ff6b6b)](https://addons.mozilla.org/)
@@ -12,7 +12,7 @@
 ## 📖 Table of Contents
 
 1. [Quick Overview](#quick-overview)
-2. [What's New in v0.2.0](#whats-new-in-v0.2.0)
+2. [What's New in v0.2.1](#whats-new-in-v021)
 3. [Getting Started](#getting-started)
 4. [Installation](#installation)
 5. [Submitting to Mozilla Add-ons](#submitting-to-mozilla-add-ons)
@@ -26,7 +26,7 @@
 
 ---
 
-## � quick Overview
+## 📖 Quick Overview
 
 **browse for Firefox (AMO-prepared)** is a Mozilla Add-ons (AMO)-ready Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. This version is **submission-ready** for Mozilla Add-ons and includes all required metadata, icons, and Content Security Policy.
 
@@ -47,6 +47,16 @@
 **Works with:** OpenCode MCP, Claude Code, any MCP-compatible agent
 
 ---
+
+## 🆕 What's New in v0.2.1
+
+| Change | Description |
+|---------|-------------|
+| 📜 **Review-ready manifest** | Data-collection declared (`none`), description within AMO's 132-character limit, duplicate `url` key removed, CSP no longer allows remote code |
+| 🤖 **Code parity** | `background.js`, settings page, and icons now identical to the personal build — all 16 tools, clipboard included |
+| 📱 **Firefox for Android** | `gecko_android` target added; Android-unsafe API calls guarded |
+| 🧰 **Seven tools repaired** | Injected-function helper inlined into `scroll`, `click`, `fill`, `type`, `press`, `copy_text`, `paste_text` |
+| 🎨 **Branding** | Gateway logo across all icon sizes; Help section with contact `xyro-nyx@proton.me` |
 
 ## 🆕 What's New in v0.2.0
 
@@ -80,7 +90,7 @@
 
 ### Quick Install (Sideload)
 
-1. **Download the AMO-prepared XPI** from [GitHub Release v0.2.0](https://github.com/xyro-nyx/firefox-browse-amo/releases/tag/v0.2.0):
+1. **Download the AMO-prepared XPI** from [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest):
 
    ```bash
    # Or build from source (see below)
@@ -90,7 +100,7 @@
 
    - Open `about:debugging#/runtime/this-firefox`
    - Click **Load Temporary Add-on…**
-   - Select `firefox-browse-amo.xpi`
+   - Select `sentient-override-amo.xpi`
 
 3. **OR submit to AMO** (see "Submitting to Mozilla Add-ons" section below)
 
@@ -98,13 +108,13 @@
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/xyro-nyx/firefox-browse-amo.git
-cd firefox-browse-amo
+git clone https://github.com/xyro-nyx/sentient-override.git
+cd sentient-override
 
 # 2. Build the XPI
 ./build.sh
 
-# 3. Result: firefox-browse-amo.xpi in the project root
+# 3. Result: sentient-override-amo.xpi in the project root
 ```
 
 **Build environment requirements:**
@@ -120,10 +130,10 @@ cd firefox-browse-amo
 
 ### Option 1: Download Pre-built XPI (Easiest)
 
-- **AMO‑prepared**: [firefox-browse-amo.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse-amo/releases/tag/v0.2.0)
+- **AMO‑prepared**: [sentient-override-amo.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest)
   - Includes full icon set, developer metadata, CSP
   - Ready for AMO submission
-- **Personal sideload**: [firefox-browse-custom.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse-custom/releases/tag/v0.2.0)
+- **Personal sideload**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest)
   - Unsigned, load via `about:debugging`
 
 ### Option 2: Submit to Mozilla AMO
@@ -155,11 +165,11 @@ Your `manifest.json` must include these AMO-required fields (already included in
 {
   "developer": {
     "id": "browse-firefox-custom@amo",
-    "url": "https://github.com/xyro-nyx/firefox-browse-custom"
+    "url": "https://github.com/xyro-nyx/sentient-override"
   },
-  "homepage_url": "https://github.com/xyro-nyx/firefox-browse-custom",
-  "support_url": "https://github.com/xyro-nyx/firefox-browse-custom/issues",
-  "bugs_url": "https://github.com/xyro-nyx/firefox-browse-custom/issues",
+  "homepage_url": "https://github.com/xyro-nyx/sentient-override",
+  "support_url": "https://github.com/xyro-nyx/sentient-override/issues",
+  "bugs_url": "https://github.com/xyro-nyx/sentient-override/issues",
   "icons": {
     "16": "icons/16.png",
     "48": "icons/48.png",
@@ -180,12 +190,12 @@ After AMO approval, configure the `update.json` endpoint so users auto-update fr
   "addon": {
     "id": "browse-firefox-custom@amo",
     "version": "0.2.0",
-    "update_link": "https://raw.githubusercontent.com/xyro-nyx/firefox-browse-amo/main/firefox-browse-amo.xpi"
+    "update_link": "https://raw.githubusercontent.com/xyro-nyx/sentient-override/main/sentient-override-amo.xpi"
   }
 }
 ```
 
-Upload this `update.json` to a static URL (e.g., GitHub Raw: `https://raw.githubusercontent.com/xyro-nyx/firefox-browse-amo/main/update.json`).
+Upload this `update.json` to a static URL (e.g., GitHub Raw: `https://raw.githubusercontent.com/xyro-nyx/sentient-override/main/update.json`).
 
 ---
 
@@ -222,16 +232,16 @@ graph TD
 
 ```bash
 # Add the MCP server globally
-opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse-amo/server/server.js
+opencode mcp add sentient-override --global -- bun /path/to/sentient-override/server/server.js
 
 # Or paste into ~/.config/opencode/opencode.json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "firefox-browse": {
+      "sentient-override": {
         "type": "local",
-        "command": ["bun", "/absolute/path/to/firefox-browse-amo/server/server.js"]
+        "command": ["bun", "/absolute/path/to/sentient-override/server/server.js"]
       }
     }
   }
@@ -242,12 +252,12 @@ opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse-amo/serv
 
 ```bash
 # Start the companion in the background
-bun /path/to/firefox-browse-amo/server/server.js &
+bun /path/to/sentient-override/server/server.js &
 
 # Then in your Claude Code config, add:
 "mcpServers": {
-  "firefox-browse": {
-    "command": "bun /path/to/firefox-browse-amo/server/server.js",
+  "sentient-override": {
+    "command": "bun /path/to/sentient-override/server/server.js",
     "env": {
       "BROWSE_PORT": "19989",
       "BROWSE_TOKEN": "browse-firefox-local"
@@ -398,18 +408,19 @@ console.log('Navigation result:', result);
 **A:** No. All communication is loopback (`127.0.0.1` only). The extension does not transmit data to external servers.
 
 ### Q: Can I use this with Chrome/Edge?
-**A:** The manifest is Manifest V3 compatible, but the WebExtension APIs are Firefox-specific. Chrome/Edge have their own `chrome.debugger`/`CDP` APIs that this extension does not use. For Chrome/Edge control, you'd need a Chrome/Edge-specific extension.
+**A:** Yes — use the Chromium build (`sentient-override-chromium.crx`, or the `.zip` + **Load unpacked**). It is the same code behind a `service_worker` manifest and a `browser`/`chrome` shim, so Chrome, Brave, Opera, Arc, and Vivaldi all work.
 
 ### Q: What makes this version "AMO-prepared"?
 **A:** This version includes:
 - ✅ `developer` block with signed ID
 - ✅ `homepage_url`, `support_url`, `bugs_url`
 - ✅ Full icon set (16/48/128px)
-- ✅ `content_security_policy` compliant with AMO
+- ✅ `content_security_policy` compliant with AMO (no remote code)
+- ✅ Data-collection declared (`none`); description within the 132-character limit
 - ✅ Ready for Mozilla review and signing
 
 ### Q: After AMO submission, can I still sideload the unsigned version?
-**A:** Yes! The personal fork (`firefox-browse-custom`) remains available for sideload via `about:debugging`. The AMO fork is a separate version for store users.
+**A:** Yes! The personal fork (`sentient-override`) remains available for sideload via `about:debugging`. The AMO fork is a separate version for store users.
 
 ---
 
@@ -417,7 +428,7 @@ console.log('Navigation result:', result);
 
 ### Bug Reports & Feature Requests
 
-1. Check the [GitHub Issues](https://github.com/xyro-nyx/firefox-browse-amo/issues) first
+1. Check the [GitHub Issues](https://github.com/xyro-nyx/sentient-override/issues) first
 2. Open a new issue with:
    - Clear title
    - Steps to reproduce
@@ -480,8 +491,8 @@ SOFTWARE.
 
 | Support Channel | Link |
 |-----------------|------|
-| **GitHub Discussions** | [discussions/xyro-nyx/firefox-browse-amo](https://github.com/xyro-nyx/firefox-browse-amo/discussions) |
-| **GitHub Issues** | [issues/xyro-nyx/firefox-browse-amo](https://github.com/xyro-nyx/firefox-browse-amo/issues) |
+| **GitHub Discussions** | [discussions/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/discussions) |
+| **GitHub Issues** | [issues/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/issues) |
 | **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
 | **Email** | xyro-nyx@proton.me |
 
@@ -494,8 +505,8 @@ SOFTWARE.
 ```
 firefox extension, android firefox, mcp client, browse for firefox, 
 webextension, automation, screenshot, get_text, scroll, 
-opencode, claude code, ai agent, firefox custom fork, 
-v0.2.0, mozilla addons, termux, android amo, signed extension
+opencode, claude code, ai agent, sentient override, 
+v0.2.1, mozilla addons, chromium, chrome, termux, android amo, signed extension
 ```
 
 ## 🌐 Viral Elements

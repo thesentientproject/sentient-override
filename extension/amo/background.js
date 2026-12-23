@@ -1,62 +1,88 @@
+const browser = globalThis.browser ?? globalThis.chrome;
+
 // Custom fork (v0.2.0) of "browse for Firefox".
 // Fixes vs upstream 0.1.0: all-windows tab listing, tab activation/window
 // focus before screenshots, navigation-settle waits, internal-page handling,
 // text/scroll tools, extra wake listeners, and a /hello capability handshake
 // so the companion can tell this build from the legacy 0.1.0 add-on.
 
-const EXT_VERSION = "0.2.0-custom";
+const EXT_VERSION = "0.2.1";
 const TOOL_NAMES = ["status", "tabs", "tabs.activate", "tabs.restore", "tabs.recent", "navigate", "snapshot", "get_text", "scroll", "click", "fill", "type", "press", "wait_for", "screenshot"];
 
-let polling = false;
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// SAFETY GUARDS CONFIGURATION
+const SAFETY_CONFIG = {
+  rateLimitMs: 1000,           // Minimum ms between actions
+  maxConsecutiveActions: 10,   // Max actions before requiring confirmation
+  requireConfirmationFor: ["payment", "password", "delete", "form_submit"],
+  blockedUrls: [],             // Patterns to always confirm
+  allowedDomains: []           // Domains where restrictions can be lifted
+};
 
-async function settings() {
-  const response = await fetch(browser.runtime.getURL("config.json"));
-  const base = await response.json();
-  return browser.storage.local.get({ port: base.port, token: base.token });
+// Track action count for rate limiting
+let actionCount = 0;
+let lastActionTime = 0;
+
+// SAFETY: Check if action requires confirmation
+function requiresConfirmation(tool, args) {
+  if (SAFETY_CONFIG.requireConfirmationFor.length === 0) return false;
+  
+  // Check for sensitive operations
+  const actionType = getActionType(tool, args);
+  return SAFETY_CONFIG.requireConfirmationFor.includes(actionType);
 }
 
-async function hello(port, token) {
-  try {
-    await fetch(`http://127.0.0.1:${port}/hello?token=${encodeURIComponent(String(token))}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ version: EXT_VERSION, tools: TOOL_NAMES }),
-    });
-  } catch { /* companion may be down; poll loop will retry */ }
-}
-
-async function poll() {
-  if (polling) return;
-  polling = true;
-  let saidHello = false;
-  while (true) {
-    try {
-      const { port, token } = await settings();
-      if (!saidHello) { await hello(port, token); saidHello = true; }
-      const auth = `?token=${encodeURIComponent(String(token))}`;
-      const response = await fetch(`http://127.0.0.1:${port}/poll${auth}`);
-      if (!response.ok) throw new Error(`poll returned ${response.status}`);
-      const message = await response.json();
-      if (message && message.type === "command") {
-        let reply;
-        try {
-          const value = await run(message.tool, message.args || {});
-          reply = { id: message.id, ok: true, value };
-        } catch (error) {
-          reply = { id: message.id, ok: false, error: String(error?.message || error) };
-        }
-        await fetch(`http://127.0.0.1:${port}/result${auth}`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(reply),
-        });
-      }
-    } catch {
-      saidHello = false;
-      await sleep(1500);
-    }
+function getActionType(tool, args) {
+  switch (tool) {
+    case "fill":
+    case "type":
+      return args.value && args.value.match(/[\$\%\@\/\?\=\&\|\~]/) ? "password" : "form_fill";
+    case "click":
+      if (args.ref?.includes("submit") || args.ref?.includes("login")) return "form_submit";
+      return "click";
+    case "navigate":
+      return "navigation";
+    default:
+      return "action";
   }
+}
+
+// Check rate limiting
+function checkRateLimit() {
+  const now = Date.now();
+  const timeSinceLast = now - lastActionTime;
+  
+  if (timeSinceLast < SAFETY_CONFIG.rateLimitMs) {
+    return false; // Too soon, wait more
+  }
+  
+  // Reset counter if enough time passed
+  if (timeSinceLast > SAFETY_CONFIG.rateLimitMs * 2) {
+    actionCount = 0;
+  }
+  
+  actionCount++;
+  lastActionTime = now;
+  
+  if (actionCount >= SAFETY_CONFIG.maxConsecutiveActions) {
+    return false; // Too many consecutive actions
+  }
+  
+  return true;
+}
+
+async function safeRun(tool, args) {
+  if (!checkRateLimit()) {
+    throw new Error(`Rate limit exceeded. Wait ${SAFETY_CONFIG.rateLimitMs}ms between actions.`);
+  }
+  if (requiresConfirmation(tool, args)) {
+    // No confirmation UI exists yet; auto-proceed with a log warning.
+    console.log(`[SAFETY] ${tool} flagged as ${getActionType(tool, args)}; auto-proceeding`, args);
+  }
+  return await pickerRun(tool, args);
+}
+
+async function run(tool, args) {
+  return await safeRun(tool, args);
 }
 
 // --- tab helpers --------------------------------------------------------------
@@ -142,15 +168,6 @@ function internalPageResult(tab, note) {
 
 // --- injected page functions (serialized by scripting.executeScript) --------
 
-function findElementFn(query) {
-  let element = null;
-  if (query && /^e\d+$/.test(query)) element = document.querySelector(`[data-browse-ref="${query}"]`);
-  if (!element && query) {
-    try { element = document.querySelector(query); } catch { /* invalid selector */ }
-  }
-  return element;
-}
-
 function snapshotFn(limit, mode) {
   if (mode === "text") {
     const selector = "h1,h2,h3,h4,p,li,blockquote,[role=heading]";
@@ -203,6 +220,11 @@ function getTextFn(offset, length) {
 }
 
 function scrollFn({ direction, amount, x, y, query }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const el = findElementFn(query);
   if (el) el.scrollIntoView({ block: "center" });
   else if (direction === "top") window.scrollTo(x || 0, 0);
@@ -220,6 +242,11 @@ function scrollFn({ direction, amount, x, y, query }) {
 }
 
 function clickFn(query) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query);
   if (!element) throw new Error(`element not found: ${query}`);
   element.scrollIntoView?.({ block: "center" });
@@ -228,6 +255,11 @@ function clickFn(query) {
 }
 
 function fillFn({ query, value }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query);
   if (!element) throw new Error(`element not found: ${query}`);
   const prototype = element instanceof HTMLTextAreaElement
@@ -244,6 +276,11 @@ function fillFn({ query, value }) {
 }
 
 function typeFn({ query, text }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query) || document.activeElement || document.body;
   element.focus?.();
   let inserted = false;
@@ -256,6 +293,11 @@ function typeFn({ query, text }) {
 }
 
 function pressFn({ query, key }) {
+  // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+  const findElementFn = (q) => {
+    if (!q) return null;
+    try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+  };
   const element = findElementFn(query) || document.activeElement || document.body;
   const init = { key, code: key, bubbles: true, cancelable: true };
   element.dispatchEvent(new KeyboardEvent("keydown", init));
@@ -287,12 +329,13 @@ function waitForFn({ text, selector, urlContains, timeout }) {
   });
 }
 
-async function inject(tabId, func, args = [], world = "ISOLATED") {
+async function inject(tabId, func, args = []) {
+  // No `world` key: ISOLATED is already the default, and older Chromium and
+  // Firefox builds reject the key outright, which would kill every tool.
   const results = await browser.scripting.executeScript({
     target: { tabId: Number(tabId) },
     func,
     args,
-    world,
   });
   if (!results || !results.length) throw new Error("no result from tab");
   if (results[0].error) throw new Error(results[0].error.message || String(results[0].error));
@@ -308,7 +351,7 @@ async function resolveTab(tabId) {
 
 // --- command dispatch -------------------------------------------------------
 
-async function run(tool, args) {
+async function dispatchRun(tool, args) {
   switch (tool) {
     case "status":
       return { ok: true, linked: true, version: EXT_VERSION, tools: TOOL_NAMES };
@@ -330,6 +373,9 @@ async function run(tool, args) {
         return { activated: tabId, windowId: tab.windowId, url: tab.url };
       }
       if (args.action === "recent") {
+        if (!browser.sessions?.getRecentlyClosed) {
+          throw new Error("tabs.recent requires the sessions API, which Firefox for Android does not implement");
+        }
         const closed = await browser.sessions.getRecentlyClosed({ maxResults: 10 });
         return {
           recentlyClosed: closed.map((s, i) => ({
@@ -341,6 +387,9 @@ async function run(tool, args) {
         };
       }
       if (args.action === "restore") {
+        if (!browser.sessions?.getRecentlyClosed) {
+          throw new Error("tabs.restore requires the sessions API, which Firefox for Android does not implement");
+        }
         const closed = await browser.sessions.getRecentlyClosed({ maxResults: 10 });
         const pick = args.sessionId
           ? closed.find((s) => s.sessionId === args.sessionId)
@@ -459,22 +508,350 @@ async function run(tool, args) {
   }
 }
 
+let polling = false;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function settings() {
+  const response = await fetch(browser.runtime.getURL("config.json"));
+  const base = await response.json();
+  return browser.storage.local.get({ port: base.port, token: base.token });
+}
+
+async function hello(port, token) {
+  try {
+    await fetch(`http://127.0.0.1:${port}/hello?token=${encodeURIComponent(String(token))}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ version: EXT_VERSION, tools: TOOL_NAMES }),
+    });
+  } catch { /* companion may be down; poll loop will retry */ }
+}
+
+async function poll() {
+  if (polling) return;
+  polling = true;
+  let saidHello = false;
+  while (true) {
+    try {
+      const { port, token } = await settings();
+      if (!saidHello) { await hello(port, token); saidHello = true; }
+      const auth = `?token=${encodeURIComponent(String(token))}`;
+      const response = await fetch(`http://127.0.0.1:${port}/poll${auth}`);
+      if (!response.ok) throw new Error(`poll returned ${response.status}`);
+      const message = await response.json();
+      if (message && message.type === "command") {
+        let reply;
+        try {
+          const value = await run(message.tool, message.args || {});
+          reply = { id: message.id, ok: true, value };
+        } catch (error) {
+          reply = { id: message.id, ok: false, error: String(error?.message || error) };
+        }
+        await fetch(`http://127.0.0.1:${port}/result${auth}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(reply),
+        });
+      }
+    } catch {
+      saidHello = false;
+      await sleep(1500);
+    }
+  }
+}
+
 // --- wake-up listeners (Android: event page must restart polling) -----------
 
 browser.alarms.create("browse-poll", { periodInMinutes: 0.25 });
 browser.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "browse-poll") poll();
 });
-browser.runtime.onInstalled.addListener(poll);
+browser.runtime.onInstalled.addListener((details) => {
+  poll();
+  // Open setup on first install only — reopening on every update would be noise.
+  if (details?.reason === "install") {
+    browser.runtime.openOptionsPage?.().catch(() => {});
+  }
+});
 browser.runtime.onStartup?.addListener(poll);
 browser.tabs.onCreated.addListener(() => poll());
 browser.tabs.onActivated.addListener(() => poll());
 browser.tabs.onUpdated.addListener((_tabId, changeInfo) => {
   if (changeInfo.status === "complete") poll();
 });
-browser.windows.onFocusChanged.addListener(() => poll());
+// browser.windows does not exist on Firefox for Android; touching it at
+// top level would throw during script evaluation and kill this whole file.
+browser.windows?.onFocusChanged?.addListener(() => poll());
 browser.action?.onClicked.addListener(() => {
   poll();
   browser.runtime.openOptionsPage?.().catch(() => {});
 });
 poll();
+// ============================================================
+// CLIPBOARD MANAGEMENT TOOLS (P0 FEATURE)
+// ============================================================
+
+/**
+ * copy_text - Copies selected element text or page selection to clipboard
+ * Usage: { tool: "copy_text", args: { ref: "selector", mode: "element|selection" } }
+ */
+async function copyTextFn({ ref, mode }) {
+  // Mode: "element" - copy specific element's text, "selection" - copy current selection
+  const modeIsElement = mode === "element";
+  
+  if (modeIsElement && ref) {
+    // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+    const findElementFn = (q) => {
+      if (!q) return null;
+      try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+    };
+    const element = findElementFn(ref);
+    if (!element) throw new Error(`element not found: ${ref}`);
+    await navigator.clipboard.writeText(element.innerText || element.value || "");
+    return {
+      ok: true,
+      copied: element.innerText?.slice(0, 500) || element.value?.slice(0, 500) || "",
+      source: "element",
+      selector: ref
+    };
+  }
+  
+  // Default: copy current selection or full page text
+  const selection = window.getSelection();
+  let textToCopy = "";
+  
+  if (selection && selection.toString().trim()) {
+    textToCopy = selection.toString();
+  } else {
+    // Fallback: get main content text
+    textToCopy = (document.body?.innerText || document.body?.textContent || "").trim();
+  }
+  
+  if (!textToCopy) {
+    throw new Error("Nothing to copy - no selection and no content found");
+  }
+  
+  await navigator.clipboard.writeText(textToCopy);
+  return {
+    ok: true,
+    copied: textToCopy.slice(0, 500),
+    source: "selection|fullpage",
+    selector: null
+  };
+}
+
+/**
+ * paste_text - Pastes clipboard content into active element or specified element
+ * Usage: { tool: "paste_text", args: { selector: "element selector" } }
+ */
+async function pasteTextFn({ selector }) {
+  // Read clipboard content
+  const text = await navigator.clipboard.readText();
+  
+  if (!text) {
+    throw new Error("Clipboard is empty");
+  }
+  
+  let targetElement;
+  
+  if (selector) {
+    // Paste into specific element
+    // inlined: executeScript serializes only this function into the page, so it cannot reach top-level helpers
+    const findElementFn = (q) => {
+      if (!q) return null;
+      try { return document.querySelector(/^e\d+$/.test(q) ? `[data-browse-ref="${q}"]` : q); } catch { return null; }
+    };
+    targetElement = findElementFn(selector);
+    if (!targetElement) throw new Error(`element not found: ${selector}`);
+  } else {
+    // Paste into active element
+    targetElement = document.activeElement || document.body;
+  }
+  
+  // Handle different element types
+  const valueType = targetElement.tagName?.toLowerCase();
+  
+  if (targetElement instanceof HTMLTextAreaElement || targetElement instanceof HTMLInputElement) {
+    targetElement.value = (targetElement.value || "") + text;
+    targetElement.dispatchEvent(new Event("input", { bubbles: true }));
+    targetElement.dispatchEvent(new Event("change", { bubbles: true }));
+  } else if (targetElement instanceof HTMLDivElement || targetElement instanceof HTMLSpanElement) {
+    // For contenteditable or display elements, insert at caret position
+    targetElement.focus();
+    // Simple approach: append to innerText
+    const originalLength = targetElement.innerText?.length || 0;
+    targetElement.innerText = (targetElement.innerText || "") + text;
+  } else {
+    // Generic: try to set value or innerText
+    try {
+      const prototype = Object.getPrototypeOf(targetElement);
+      if (prototype.setValue) {
+        prototype.setValue.call(targetElement, text);
+      } else {
+        targetElement.innerText = (targetElement.innerText || "") + text;
+      }
+    } catch {
+      targetElement.innerText = (targetElement.innerText || "") + text;
+    }
+  }
+  
+  return {
+    ok: true,
+    pasted: text.slice(0, 500),
+    source: selector ? "specific-element" : "active-element",
+    selector: selector || "activeElement"
+  };
+}
+
+// Add tools to TOOL_NAMES array (will be reflected in status tool)
+TOOL_NAMES.push("copy_text", "paste_text");
+
+// Extend the run function dispatch
+async function clipboardRun(tool, args) {
+  switch (tool) {
+    case "copy_text": {
+      const tabId = await resolveTab(args.tab);
+      const tab = await getTab(tabId);
+      if (!isScriptableUrl(tab.url)) throw new Error(`cannot copy text from internal page: ${tab.url}`);
+      return inject(tabId, copyTextFn, [args]);
+    }
+    
+    case "paste_text": {
+      const tabId = await resolveTab(args.tab);
+      const tab = await getTab(tabId);
+      if (!isScriptableUrl(tab.url)) throw new Error(`cannot paste text from internal page: ${tab.url}`);
+      return inject(tabId, pasteTextFn, [args]);
+    }
+    
+    default:
+      return await dispatchRun(tool, args);
+  }
+}
+
+// ============================================================
+// ELEMENT PICKER + ANNOTATED SCREENSHOTS (P0 FEATURE)
+// ============================================================
+
+/**
+ * element_picker - Annotates page elements with numeric refs (e1, e2, e3, ...)
+ * Usage: { tool: "element_picker", args: { mode: "elements|text", limit: 200 } }
+ * 
+ * This tool places data-browse-ref attributes on page elements,
+ * allowing subsequent tools to reference them by ID (e1, e2, etc.)
+ * 
+ * Returns a map of ref -> element info that AI can use to construct
+ * "click element e3" or "type into e5" commands.
+ */
+function elementPickerFn(mode, limit) {
+  // Remove any existing refs from previous picker runs
+  document.querySelectorAll("[data-browse-ref]").forEach((el) => el.removeAttribute("data-browse-ref"));
+  
+  const refs = {};
+  const elements = [];
+  
+  let selector;
+  if (mode === "text") {
+    // Text mode: focus on readable elements
+    selector = "h1,h2,h3,h4,p,li,blockquote,[role=heading],span,div";
+  } else {
+    // Elements mode: all interactive and structural elements
+    selector = "a[href],button,input,textarea,select,[role],h1,h2,h3,h4,h5,h6,summary,details,label,[contenteditable=true],iframe,img[alt],[tabindex],div,section,article,nav,header,footer,main";
+  }
+  
+  const elementsList = Array.from(document.querySelectorAll(selector)).filter((el) => {
+    const r = el.getBoundingClientRect();
+    // Filter out invisible, too small, or hidden elements
+    return r.width > 0 && r.height > 0 && 
+           !el.offsetParent?.offsetParent?.style.display === 'none' &&
+           el.offsetWidth > 5 && el.offsetHeight > 5;
+  }).slice(0, limit || 200);
+  
+  elementsList.forEach((el, index) => {
+    const ref = `e${index + 1}`;
+    el.setAttribute("data-browse-ref", ref);
+    
+    const tag = el.tagName.toLowerCase();
+    const name = (
+      el.getAttribute("aria-label") ||
+      el.getAttribute("placeholder") ||
+      el.getAttribute("title") ||
+      el.getAttribute("alt") ||
+      (el.innerText || "").trim().slice(0, 80) ||
+      ""
+    ).replace(/\s+/g, " ").slice(0, 100);
+    
+    refs[ref] = {
+      tag,
+      name,
+      x: r.left,
+      y: r.top,
+      width: r.width,
+      height: r.height,
+      area: r.width * r.height
+    };
+    
+    elements.push(`${ref} ${tag}${name ? ` "${name}"` : ""}`);
+  });
+  
+  return {
+    url: location.href,
+    title: document.title,
+    scrollY: window.scrollY,
+    mode,
+    totalElements: elementsList.length,
+    refs,  // Map of ref -> element info for AI to use
+    elements: elements.join("\n")  // Human-readable list
+  };
+}
+
+/**
+ * get_picker_state - Returns the current element reference map
+ * Usage: { tool: "get_picker_state", args: {} }
+ */
+function getPickerStateFn() {
+  const refs = {};
+  const elements = document.querySelectorAll("[data-browse-ref]");
+  
+  elements.forEach((el) => {
+    const ref = el.getAttribute("data-browse-ref");
+    if (ref) {
+      const rect = el.getBoundingClientRect();
+      refs[ref] = {
+        tag: el.tagName.toLowerCase(),
+        text: (el.innerText || "").trim().slice(0, 100),
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height
+      };
+    }
+  });
+  
+  return { refs };
+}
+
+// Add to TOOL_NAMES
+TOOL_NAMES.push("element_picker", "get_picker_state");
+
+// Extend run function
+async function pickerRun(tool, args) {
+  switch (tool) {
+    case "element_picker": {
+      const tabId = await resolveTab(args.tab);
+      const tab = await getTab(tabId);
+      if (!isScriptableUrl(tab.url)) throw new Error(`cannot pick elements from internal page: ${tab.url}`);
+      return inject(tabId, elementPickerFn, [args.mode || "elements", args.limit || 200]);
+    }
+    
+    case "get_picker_state": {
+      const tabId = await resolveTab(args.tab);
+      const tab = await getTab(tabId);
+      if (!isScriptableUrl(tab.url)) throw new Error(`cannot get picker state from internal page: ${tab.url}`);
+      return inject(tabId, getPickerStateFn, []);
+    }
+    
+    default:
+      return await clipboardRun(tool, args);
+  }
+}
+

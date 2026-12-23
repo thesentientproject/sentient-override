@@ -1,23 +1,26 @@
 {
   "manifest_version": 3,
-  "name": "Sentient Browse — Firefox Control (AMO)",
-  "version": "0.2.0",
-  "description": "MCP-driven Firefox tab control for AI agents, submitted to Mozilla Add-ons. Navigate, click, fill, type, scroll, screenshot, and read below-fold text — all from an OpenCode/MCP client. 15+ upstream fixes included. Auto-update capable after AMO signing.",
+  "name": "Sentient Override (AMO)",
+  "version": "0.2.1",
+  "description": "Drive your browser tabs from an AI agent over a local MCP companion: navigate, click, fill, type, scroll, screenshot, clipboard.",
   "browser_specific_settings": {
     "gecko": {
       "id": "sentient-browse@amo",
-      "strict_min_version": "140.0",
-      "multi_process": true
-    }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {}
   },
   "developer": {
     "id": "sentient-browse@amo",
-    "url": "https://github.com/xyro-nyx/firefox-browse",
-    "url": "https://github.com/xyro-nyx/firefox-browse"
+    "url": "https://github.com/xyro-nyx/sentient-override"
   },
-  "homepage_url": "https://github.com/xyro-nyx/firefox-browse",
-  "support_url": "https://github.com/xyro-nyx/firefox-browse/issues",
-  "bugs_url": "https://github.com/xyro-nyx/firefox-browse/issues",
+  "homepage_url": "https://github.com/xyro-nyx/sentient-override",
+  "support_url": "https://github.com/xyro-nyx/sentient-override/issues",
+  "bugs_url": "https://github.com/xyro-nyx/sentient-override/issues",
   "icons": {
     "16": "icons/16.png",
     "48": "icons/48.png",
@@ -29,21 +32,22 @@
     "storage",
     "activeTab",
     "alarms",
-    "sessions"
+    "sessions",
+    "clipboardRead",
+    "clipboardWrite"
   ],
   "host_permissions": [
     "<all_urls>"
   ],
   "background": {
-    "scripts": ["background.js"],
-    "service_worker": {}
+    "scripts": ["background.js"]
   },
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
   },
   "action": {
-    "default_title": "Sentient Browse — click to open settings",
+    "default_title": "Sentient Override — click to open settings",
     "default_icon": {
       "16": "icons/16.png",
       "48": "icons/48.png",
@@ -51,6 +55,6 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self' https://cdn.tailwindcss.com; object-src 'self'"
+    "extension_pages": "script-src 'self'; object-src 'self'"
   }
 }

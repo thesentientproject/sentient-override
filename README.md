@@ -4,7 +4,8 @@ A browser extension that lets an AI agent drive your real browser tabs. The agen
 sends commands over a local companion server; the extension runs them in the tab
 you are looking at, with your logins.
 
-Firefox and Chromium builds both ship the full toolset. MIT licensed.
+Firefox — desktop and Android — and Chromium builds both ship the full
+toolset. MIT licensed.
 
 ## Install (Firefox)
 
@@ -109,9 +110,11 @@ extension id changes on every rebuild. Edit `config.json` (or set `BROWSE_PORT`
 ```text
 sentient-override/
 ├── extension/personal/   # extension source (manifest v3, both browsers)
+├── extension/amo/        # AMO submission variant (same code, store metadata)
 ├── server/server.js      # local MCP companion (Bun)
 ├── config.example.json   # port/token template
 ├── tools/make-crx.mjs    # CRX3 signer for the Chromium build
+├── test/                 # 16-tool drive harness + test site
 └── build.sh
 ```
 

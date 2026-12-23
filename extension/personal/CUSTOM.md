@@ -1,10 +1,10 @@
-# Sentient Override — Personal Build v0.2.0
+# Sentient Override — Personal Build v0.2.1
 
 This is the **personal sideload** version of Sentient Override, built for Firefox Android on Termux/OpenCode. It's an unsigned add‑on, so Firefox Android stable won't install it permanently. Load it as a temporary add‑on via `about:debugging` remote debugging.
 
 ## 📦 Download
 
-- **GitHub Release**: [v0.2.0 XPI](https://github.com/xyro-nyx/sentient-override/releases/tag/v0.2.0) — direct download, includes all icons (16/48/128px) and built manifest.
+- **GitHub Release**: [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest) — direct download, includes all icons (16/48/128px) and built manifest.
 - Clone this repo and run `./build.sh` to rebuild from source.
 
 ## 🛠️ Installation
@@ -12,7 +12,7 @@ This is the **personal sideload** version of Sentient Override, built for Firefo
 1. **Load in Firefox Android**:
    - Open `about:debugging#/runtime/this-firefox`.
    - Click **Load Temporary Add-on…**.
-   - Select `extension/personal/firefox-browse-personal.xpi` (or the released XPI).
+   - Select `extension/personal/sentient-override-firefox.xpi` (or the released XPI).
 
 2. **Connect your MCP agent**:
    ```jsonc
@@ -33,11 +33,11 @@ This is the **personal sideload** version of Sentient Override, built for Firefo
     bun server/server.js            # or via OpenCode MCP (already configured)
     BROWSE_PORT=19990 BROWSE_TOKEN=... bun server/server.js   # overrides
 
-## � Differenti from AMO‑prepared build
+## 🛠️ Differences from the AMO‑prepared build
 
 | Aspect | Personal Build | AMO‑Prepared Build |
 |--------|---------------|---------------------|
-| **XPI** | `firefox-browse-personal.xpi` (unsigned) | `firefox-browse-amo.xpi` (AMO‑ready) |
+| **XPI** | `sentient-override-firefox.xpi` (unsigned) | `sentient-override-amo.xpi` (AMO‑ready) |
 | **Installation** | `about:debugging` → Load Temporary Add‑on | AMO store → Add to Firefox (after review) |
 | **Auto‑update** | Manual re‑install each version | Via AMO `update.json` after submission |
 | **Icons** | 16/48/128px (included) | 16/48/128px (required) |

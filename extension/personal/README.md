@@ -1,8 +1,8 @@
-# browse for Firefox (Custom Fork) v0.2.0
+# Sentient Override — personal build v0.2.1
 
-[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/firefox-browse-custom?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse-custom/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/firefox-browse-custom?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse-custom/network/members)
-[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/firefox-browse-custom?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/firefox-browse-custom/watchers)
+[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/network/members)
+[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/sentient-override?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/watchers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Twitter: @xyro_nyx](https://img.shields.io/twitter/follow/xyro_nyx?style=for-the-badge&label=Follow&color=1da1f)](https://twitter.com/xyro_nyx)
 [![Discord](https://img.shields.io/discord/invite?style=for-the-badge&label=discord&color=7289da)](https://discord.gg/)
@@ -12,7 +12,7 @@
 ## 📖 Table of Contents
 
 1. [Quick Overview](#quick-overview)
-2. [What's New in v0.2.0](#whats-new-in-v0.2.0)
+2. [What's New in v0.2.1](#whats-new-in-v021)
 3. [Getting Started](#getting-started)
 4. [Installation](#installation)
 5. [Connecting with AI Agents](#connecting-with-ai-agents)
@@ -25,9 +25,9 @@
 
 ---
 
-## � quick Overview
+## 📖 Quick Overview
 
-**browse for Firefox (Custom Fork)** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. Think of it as a bridge between AI agents (like OpenCode, Claude Code, Cline) and your Firefox browser.
+**Sentient Override (personal build)** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. Think of it as a bridge between AI agents (like OpenCode, Claude Code, Cline) and your Firefox browser.
 
 **Core capabilities:**
 - Navigate to URLs and manage tabs
@@ -39,6 +39,16 @@
 **Works with:** OpenCode MCP, Claude Code, any MCP-compatible agent
 
 ---
+
+## 🆕 What's New in v0.2.1
+
+| Change | Description |
+|---------|-------------|
+| 🤖 **Chromium build** | `build.sh` also packs a CRX/zip with a `service_worker` manifest — the same tools run in Chrome, Brave, Opera, Arc, and Vivaldi |
+| 📱 **Firefox for Android** | Unguarded `browser.windows`/`browser.sessions` calls no longer kill the script on Android; the settings page gets a touch-friendly layout |
+| 🧰 **Seven tools repaired** | `scroll`, `click`, `fill`, `type`, `press`, `copy_text`, and `paste_text` failed because injected functions lost their helper — now inlined |
+| 🎨 **Settings page** | Gateway logo, Help section (contact `xyro-nyx@proton.me`), dark-mode and mobile CSS fixes |
+| 📜 **Manifest** | Explicit add-on id and data-collection declaration — Firefox no longer rejects the install as corrupt |
 
 ## 🆕 What's New in v0.2.0
 
@@ -71,19 +81,19 @@
 
 ### Quick Install (Sideload)
 
-1. **Build the XPI** (or download from [GitHub Release v0.2.0](https://github.com/xyro-nyx/firefox-browse-custom/releases/tag/v0.2.0)):
+1. **Build the XPI** (or download from [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest)):
 
    ```bash
-   cd firefox-browse-custom
+   cd sentient-override
    ./build.sh
-   # => produces firefox-browse-custom.xpi
+   # => produces sentient-override-firefox.xpi
    ```
 
 2. **Load in Firefox Android**:
 
    - Open `about:debugging#/runtime/this-firefox`
    - Click **Load Temporary Add-on…**
-   - Select `firefox-browse-custom.xpi`
+   - Select `sentient-override-firefox.xpi`
 
 3. **Connect your MCP agent**:
 
@@ -91,9 +101,9 @@
    {
      "mcp": {
        "servers": {
-         "firefox-browse": {
+         "sentient-override": {
            "type": "local",
-           "command": "bun /absolute/path/to/firefox-browse/server/server.js"
+           "command": "bun /absolute/path/to/sentient-override/server/server.js"
          }
        }
      }
@@ -103,7 +113,7 @@
    Or via OpenCode CLI:
 
    ```bash
-   opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse/server/server.js
+   opencode mcp add sentient-override --global -- bun /path/to/sentient-override/server/server.js
    ```
 
 ---
@@ -112,20 +122,20 @@
 
 ### Option 1: Download Pre-built XPI (Easiest)
 
-- **Personal sideload**: [firefox-browse-custom.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse-custom/releases/tag/v0.2.0)
-- **AMO‑prepared**: [firefox-browse-amo.xpi v0.2.0](https://github.com/xyro-nyx/firefox-browse-amo/releases/tag/v0.2.0) (ready for Mozilla Add-ons submission)
+- **Personal sideload**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest)
+- **AMO‑prepared**: [sentient-override-amo.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest) (ready for Mozilla Add-ons submission)
 
 ### Option 2: Build from Source
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/xyro-nyx/firefox-browse-custom.git
-cd firefox-browse-custom
+git clone https://github.com/xyro-nyx/sentient-override.git
+cd sentient-override
 
 # 2. Build the XPI
 ./build.sh
 
-# 3. Result: firefox-browse-custom.xpi in the project root
+# 3. Result: sentient-override-firefox.xpi in the project root
 ```
 
 **Build environment requirements:**
@@ -170,16 +180,16 @@ graph TD
 
 ```bash
 # Add the MCP server globally
-opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse/server/server.js
+opencode mcp add sentient-override --global -- bun /path/to/sentient-override/server/server.js
 
 # Or paste into ~/.config/opencode/opencode.json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "firefox-browse": {
+      "sentient-override": {
         "type": "local",
-        "command": ["bun", "/absolute/path/to/firefox-browse/server/server.js"]
+        "command": ["bun", "/absolute/path/to/sentient-override/server/server.js"]
       }
     }
   }
@@ -190,12 +200,12 @@ opencode mcp add firefox-browse --global -- bun /path/to/firefox-browse/server/s
 
 ```bash
 # Start the companion in the background
-bun /path/to/firefox-browse/server/server.js &
+bun /path/to/sentient-override/server/server.js &
 
 # Then in your Claude Code config, add:
 "mcpServers": {
-  "firefox-browse": {
-    "command": "bun /path/to/firefox-browse/server/server.js",
+  "sentient-override": {
+    "command": "bun /path/to/sentient-override/server/server.js",
     "env": {
       "BROWSE_PORT": "19989",
       "BROWSE_TOKEN": "browse-firefox-local"
@@ -346,7 +356,7 @@ console.log('Navigation result:', result);
 **A:** No. All communication is loopback (`127.0.0.1` only). The extension does not transmit data to external servers.
 
 ### Q: Can I use this with Chrome/Edge?
-**A:** The manifest is Manifest V3 compatible, but the WebExtension APIs are Firefox-specific. Chrome/Edge have their own `chrome.debugger`/`CDP` APIs that this extension does not use. For Chrome/Edge control, you'd need a Chrome/Edge-specific extension.
+**A:** Yes — use the Chromium build (`sentient-override-chromium.crx`, or the `.zip` + **Load unpacked**). It is the same code behind a `service_worker` manifest and a `browser`/`chrome` shim, so Chrome, Brave, Opera, Arc, and Vivaldi all work.
 
 ---
 
@@ -354,7 +364,7 @@ console.log('Navigation result:', result);
 
 ### Bug Reports & Feature Requests
 
-1. Check the [GitHub Issues](https://github.com/xyro-nyx/firefox-browse-custom/issues) first
+1. Check the [GitHub Issues](https://github.com/xyro-nyx/sentient-override/issues) first
 2. Open a new issue with:
    - Clear title
    - Steps to reproduce
@@ -411,8 +421,8 @@ SOFTWARE.
 
 | Support Channel | Link |
 |-----------------|------|
-| **GitHub Discussions** | [discussions/xyro-nyx/firefox-browse-custom](https://github.com/xyro-nyx/firefox-browse-custom/discussions) |
-| **GitHub Issues** | [issues/xyro-nyx/firefox-browse-custom](https://github.com/xyro-nyx/firefox-browse-custom/issues) |
+| **GitHub Discussions** | [discussions/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/discussions) |
+| **GitHub Issues** | [issues/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/issues) |
 | **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
 | **Email** | xyro-nyx@proton.me |
 
@@ -425,8 +435,8 @@ SOFTWARE.
 ```
 firefox extension, android firefox, mcp client, browse for firefox, 
 webextension, automation, screenshot, get_text, scroll, 
-opencode, claude code, ai agent, firefox custom fork, 
-v0.2.0, mozilla addons, termux, android automation
+opencode, claude code, ai agent, sentient override, 
+v0.2.1, mozilla addons, chromium, chrome, termux, android automation
 ```
 
 ## 🌐 Viral Elements
