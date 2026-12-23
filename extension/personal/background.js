@@ -518,7 +518,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function settings() {
   const response = await fetch(browser.runtime.getURL("config.json"));
   const base = await response.json();
-  return browser.storage.local.get({ port: base.port, token: base.token });
+  return browser.storage.local.get({ port: base.port, token: base.token, extEnabled: true });
 }
 
 async function hello(port, token) {
@@ -531,18 +531,52 @@ async function hello(port, token) {
   } catch { /* companion may be down; poll loop will retry */ }
 }
 
+// Tell the user the link state. Rate-limited so Android's kill/restart cycle
+// does not spam: a "connected" within 10 minutes of the last update is silent,
+// and an outage is only announced once per outage.
+async function connNote(kind) {
+  try {
+    const { notifyConnection = true, connKind = null, connAt = 0 } =
+      await browser.storage.local.get({ notifyConnection: true, connKind: null, connAt: 0 });
+    const now = Date.now();
+    if (kind === "lost" && connKind === "lost") return; // outage already announced
+    if (kind === "connected" && connKind === "connected" && now - connAt < 60000) return;
+    const quiet = kind === "connected" && connKind === "connected" && now - connAt < 600000;
+    await browser.storage.local.set({ connKind: kind, connAt: now });
+    if (!notifyConnection || quiet || !browser.notifications?.create) return;
+    const returning = connKind === "lost" || (connKind === "connected" && now - connAt >= 600000);
+    await browser.notifications.create("sentient-connection", {
+      type: "basic",
+      iconUrl: browser.runtime.getURL("icons/48.png"),
+      title: kind === "lost" ? "Sentient Override: companion unreachable" : "Sentient Override: connected",
+      message: kind === "lost"
+        ? "Retrying automatically - the link restores itself. Open the browser if this lasts."
+        : `${returning ? "Reconnected" : "Linked"} - extension v${EXT_VERSION} is ready for agents.`,
+    });
+  } catch { /* notifications are best-effort */ }
+}
+
 async function poll() {
   if (polling) return;
   polling = true;
   let saidHello = false;
+  let failStreak = 0;
   while (true) {
     try {
-      const { port, token } = await settings();
+      const { port, token, extEnabled } = await settings();
+      if (extEnabled === false) {
+        // User turned the extension off: idle without touching the companion.
+        saidHello = false;
+        await sleep(2000);
+        continue;
+      }
       if (!saidHello) { await hello(port, token); saidHello = true; }
       const auth = `?token=${encodeURIComponent(String(token))}`;
       const response = await fetch(`http://127.0.0.1:${port}/poll${auth}`);
       if (!response.ok) throw new Error(`poll returned ${response.status}`);
       const message = await response.json();
+      failStreak = 0;
+      connNote("connected");
       if (message && message.type === "command") {
         let reply;
         try {
@@ -559,6 +593,8 @@ async function poll() {
       }
     } catch {
       saidHello = false;
+      failStreak += 1;
+      if (failStreak === 3) connNote("lost");
       await sleep(1500);
     }
   }
@@ -591,6 +627,9 @@ browser.action?.onClicked.addListener(() => {
   browser.runtime.openOptionsPage?.().catch(() => {});
 });
 poll();
+browser.notifications?.onClicked?.addListener(() => {
+  browser.runtime.openOptionsPage?.().catch(() => {});
+});
 // ============================================================
 // CLIPBOARD MANAGEMENT TOOLS (P0 FEATURE)
 // ============================================================

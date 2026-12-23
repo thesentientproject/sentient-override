@@ -60,7 +60,7 @@ Both builds ship the same toolset:
 
 | Tool | What it does |
 |---|---|
-| `status` | Report the extension version and the tools it offers |
+| `status` | Report connection state (connected / reconnecting / off), extension version, and offered tools |
 | `wakeup` | Ping the extension to prove it is alive and kick its Android background poll |
 | `navigate` | Open a URL in a new or existing tab |
 | `tabs` | List all windows, open, close, activate, and restore closed tabs |

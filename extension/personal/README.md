@@ -45,6 +45,8 @@
 | Change | Description |
 |---------|-------------|
 | 🛟 **`wakeup` tool** | Ping the extension to prove its event page is alive — detect Android background freezes and retry safely instead of failing mid-task |
+| 🔗 **Always-on link** | `status` stays green through browser sleep, Android process death, and desktop restarts — it reports `reconnecting` instead of dropping, and tools wait for the browser to come back. Only the new **Extension: On/Off** switch in settings breaks the link |
+| 🔔 **Connection notifications** | Desktop notifications when the companion link connects, reconnects, or is lost — rate-limited so Android's kill/restart cycle never spams (toggle in settings) |
 | 🤖 **Chromium build** | `build.sh` also packs a CRX/zip with a `service_worker` manifest — the same tools run in Chrome, Brave, Opera, Arc, and Vivaldi |
 | 📱 **Firefox for Android** | Unguarded `browser.windows`/`browser.sessions` calls no longer kill the script on Android; the settings page gets a touch-friendly layout |
 | 🧰 **Seven tools repaired** | `scroll`, `click`, `fill`, `type`, `press`, `copy_text`, and `paste_text` failed because injected functions lost their helper — now inlined |
@@ -340,6 +342,9 @@ console.log('Navigation result:', result);
 
 ### Q: Do I need to reinstall the extension after each Firefox restart?
 **A:** Temporary add-ons are removed on Firefox restart — re-load the add-on via `about:debugging` after each restart.
+
+### Q: What happens when Android kills the browser or my PC reboots?
+**A:** Nothing breaks. The companion keeps the link marked `reconnecting` (still green for agents) and queued tools wait for the browser to come back — the extension resumes within seconds of the browser waking. Only the **Extension: Off** switch on the settings page turns the link off.
 
 ### Q: Can I use this on desktop Firefox too?
 **A:** Yes! The extension works on desktop Firefox + Linux/macOS/Windows. The companion server runs the same way.

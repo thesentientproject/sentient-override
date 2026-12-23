@@ -34,6 +34,7 @@ const commandQueue = [];
 let pollWaiters = [];
 let lastPoll = 0;
 let extensionInfo = null; // from POST /hello (custom extension); null = legacy/unknown
+let userEnabled = true;   // manual switch: false only after POST /bye (settings page)
 const pending = new Map();
 let requestId = 0;
 
@@ -55,6 +56,15 @@ function authorized(reqUrl) {
 function extensionConnected() {
   return Date.now() - lastPoll < 60000;
 }
+// Logical link: stays on while the browser sleeps or Android kills it, so the
+// agent sees "reconnecting" instead of a drop. Only /bye turns it off.
+function extensionLinked() {
+  return !!extensionInfo && userEnabled;
+}
+function extensionState() {
+  if (!extensionLinked()) return "off";
+  return extensionConnected() ? "connected" : "reconnecting";
+}
 
 function notifyPollers() {
   const waiters = pollWaiters;
@@ -65,6 +75,7 @@ function notifyPollers() {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function waitForConnection(timeoutMs) {
+  if (!userEnabled) return false; // manual off: fail fast, never wait
   const deadline = Date.now() + timeoutMs;
   while (!extensionConnected() && Date.now() < deadline) {
     await sleep(250);
@@ -229,6 +240,7 @@ const TOOLS = [
 ];
 
 function gateError(tool, args) {
+  if (!userEnabled) return "extension is turned off in its settings - turn it back on to drive the browser";
   const needsCustom =
     GATED_TOOLS.has(tool) ||
     (tool === "tabs" && GATED_TAB_ACTIONS.has(args?.action || "list"));
@@ -240,7 +252,9 @@ function gateError(tool, args) {
 
 async function enqueue(tool, args, timeoutMs = 30000) {
   if (!(await waitForConnection(timeoutMs))) {
-    throw new Error("Firefox extension is not connected (waited for it to wake; bring Firefox to the front)");
+    throw new Error(userEnabled
+      ? "Firefox extension is not connected (waited for it to wake; bring Firefox to the front)"
+      : "extension is turned off in its settings - turn it back on to drive the browser");
   }
   const id = String(++requestId);
   return new Promise((resolve, reject) => {
@@ -294,6 +308,12 @@ try {
       try { body = await req.json(); } catch { return new Response("bad json", { status: 400 }); }
       extensionInfo = { version: String(body.version || "unknown"), tools: Array.isArray(body.tools) ? body.tools : [] };
       lastPoll = Date.now();
+      userEnabled = true;
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === "/bye" && req.method === "POST") {
+      if (!authorized(url)) return new Response("unauthorized", { status: 401 });
+      userEnabled = false;
       return Response.json({ ok: true });
     }
     if (url.pathname === "/command" && req.method === "POST") {
@@ -313,6 +333,8 @@ try {
       return Response.json({
         ok: true,
         extensionConnected: extensionConnected(),
+        state: extensionState(),
+        enabled: userEnabled,
         extension: extensionInfo || { version: "legacy/unknown", tools: LEGACY_TOOLS },
         queued: commandQueue.length,
         lastPollAgeMs: lastPoll ? Date.now() - lastPoll : null,
@@ -395,12 +417,14 @@ async function handle(message) {
             .then((response) => response.json())
             .catch(() => null);
           value = health
-            ? { ok: true, linked: health.extensionConnected, extensionConnected: health.extensionConnected, extension: health.extension, queued: health.queued, lastPollAgeMs: health.lastPollAgeMs, port }
-            : { ok: false, linked: false, extensionConnected: false, error: "owner companion unreachable", port };
+            ? { ok: true, linked: health.state !== "off", state: health.state, enabled: health.enabled, extensionConnected: health.extensionConnected, extension: health.extension, queued: health.queued, lastPollAgeMs: health.lastPollAgeMs, port }
+            : { ok: false, linked: false, state: "off", enabled: false, extensionConnected: false, error: "owner companion unreachable", port };
         } else {
           value = {
             ok: true,
-            linked: extensionConnected(),
+            linked: extensionLinked(),
+            state: extensionState(),
+            enabled: userEnabled,
             extensionConnected: extensionConnected(),
             extension: extensionInfo || { version: "legacy/unknown", tools: LEGACY_TOOLS },
             queued: commandQueue.length,

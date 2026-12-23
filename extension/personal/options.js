@@ -20,6 +20,31 @@ const browser = globalThis.browser ?? globalThis.chrome;
   portInput.value = String(stored.port);
   tokenInput.value = String(stored.token);
 
+  // Manual on/off switch + connection-notification preference
+  const connPrefs = await browser.storage.local.get({ notifyConnection: true, extEnabled: true });
+  const notifyConn = document.getElementById("notify-conn");
+  const extOn = document.getElementById("ext-on");
+  const extOff = document.getElementById("ext-off");
+  notifyConn.checked = connPrefs.notifyConnection !== false;
+  notifyConn.addEventListener("change", () => browser.storage.local.set({ notifyConnection: notifyConn.checked }));
+  const renderExtToggle = (on) => {
+    extOn.classList.toggle("active", on); extOn.classList.toggle("inactive", !on);
+    extOff.classList.toggle("active", !on); extOff.classList.toggle("inactive", on);
+  };
+  renderExtToggle(connPrefs.extEnabled !== false);
+  extOff.addEventListener("click", async () => {
+    await browser.storage.local.set({ extEnabled: false });
+    renderExtToggle(false);
+    try {
+      const { port, token } = await browser.storage.local.get({ port: baked.port, token: baked.token });
+      await fetch(`http://127.0.0.1:${port}/bye?token=${encodeURIComponent(String(token))}`, { method: "POST" });
+    } catch { /* companion down = nothing to tell */ }
+  });
+  extOn.addEventListener("click", async () => {
+    await browser.storage.local.set({ extEnabled: true });
+    renderExtToggle(true);
+  });
+
   // Load safety settings from storage or use defaults
   const storedSafety = await browser.storage.local.get({ safety: {}, confirmationMode: "semi-auto" });
   const safety = storedSafety.safety || {};
@@ -363,10 +388,13 @@ const browser = globalThis.browser ?? globalThis.chrome;
     try {
       const res = await fetch(`http://127.0.0.1:${port}/health`);
       const health = await res.json();
-      out.textContent = health.extensionConnected
+      const st = health.state || (health.extensionConnected ? "connected" : "reconnecting");
+      out.textContent = st === "connected"
         ? `Companion OK — extension connected (${health.extension?.version || "?"}, queued: ${health.queued ?? 0}).`
-        : `Companion OK on port ${port}, but no extension is polling yet (version: ${health.extension?.version || "?"}). Open a tab or tap this extension's icon to wake it.`;
-      out.style.color = health.extensionConnected ? "var(--ok)" : "var(--err)";
+        : st === "reconnecting"
+          ? `Companion OK — extension will reconnect on its own (browser asleep or closed; last poll ${Math.round((health.lastPollAgeMs ?? 0) / 1000)}s ago).`
+          : `Companion OK on port ${port} — extension is off or has never connected. Set Extension: On above, or open a tab to wake it.`;
+      out.style.color = st === "connected" ? "var(--ok)" : st === "reconnecting" ? "var(--warning)" : "var(--err)";
     } catch {
       out.textContent = `Nothing answering on 127.0.0.1:${port} — start the companion (bun server/server.js) or fix the port.`;
       out.style.color = "var(--err)";
