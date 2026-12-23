@@ -244,7 +244,7 @@ const browser = globalThis.browser ?? globalThis.chrome;
     const port = Number(portInput.value) || 19989;
     const token = tokenInput.value.trim() || "browse-firefox-local";
     const suffix = Math.random().toString(36).substring(2, 8).toUpperCase();
-    return `SENTIENT_OVERRIDE:port=${port};token=${token};ver=0.2.1;suffix=${suffix}`;
+    return `SENTIENT_OVERRIDE:port=${port};token=${token};ver=0.2.2;suffix=${suffix}`;
   }
 
   function displayConfigPrompt() {

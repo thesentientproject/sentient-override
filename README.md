@@ -7,6 +7,11 @@ you are looking at, with your logins.
 Firefox — desktop and Android — and Chromium builds both ship the full
 toolset. MIT licensed.
 
+The link stays up: while the browser sleeps, Android kills it, or the PC
+reboots, the companion reports `reconnecting` instead of dropping — tools wait
+for the browser to come back. Only the settings switch turns the link off, and
+the extension notifies you when it connects, reconnects, or is lost.
+
 ## Install (Firefox)
 
 1. Download `sentient-override-firefox.xpi` from the
@@ -42,7 +47,7 @@ The extension talks only to `127.0.0.1`. Nothing leaves the machine.
 3. Click **Rotate Config**, then **Copy Prompt**. You get one line:
 
    ```text
-   SENTIENT_OVERRIDE:port=19989;token=<token>;ver=0.2.1;suffix=<suffix>
+   SENTIENT_OVERRIDE:port=19989;token=<token>;ver=0.2.2;suffix=<suffix>
    ```
 
 4. Paste that line into your agent's MCP configuration. Point the agent at the
@@ -114,7 +119,7 @@ sentient-override/
 ├── server/server.js      # local MCP companion (Bun)
 ├── config.example.json   # port/token template
 ├── tools/make-crx.mjs    # CRX3 signer for the Chromium build
-├── test/                 # 16-tool drive harness + test site
+├── test/                 # 17-tool drive harness + test site
 └── build.sh
 ```
 

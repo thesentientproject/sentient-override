@@ -1,4 +1,4 @@
-# Sentient Override — Firefox v0.2.1
+# Sentient Override — Firefox v0.2.2
 
 [![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/network/members)
@@ -12,7 +12,7 @@
 ## 📖 Table of Contents
 
 1. [Quick Overview](#quick-overview)
-2. [What's New in v0.2.1](#whats-new-in-v021)
+2. [What's New in v0.2.2](#whats-new-in-v022)
 3. [Getting Started](#getting-started)
 4. [Installation](#installation)
 5. [Connecting with AI Agents](#connecting-with-ai-agents)
@@ -40,13 +40,18 @@
 
 ---
 
-## 🆕 What's New in v0.2.1
+## 🆕 What's New in v0.2.2
 
 | Change | Description |
 |---------|-------------|
 | 🛟 **`wakeup` tool** | Ping the extension to prove its event page is alive — detect Android background freezes and retry safely instead of failing mid-task |
 | 🔗 **Always-on link** | `status` stays green through browser sleep, Android process death, and desktop restarts — it reports `reconnecting` instead of dropping, and tools wait for the browser to come back. Only the new **Extension: On/Off** switch in settings breaks the link |
 | 🔔 **Connection notifications** | Desktop notifications when the companion link connects, reconnects, or is lost — rate-limited so Android's kill/restart cycle never spams (toggle in settings) |
+
+## 🆕 What's New in v0.2.1
+
+| Change | Description |
+|---------|-------------|
 | 🤖 **Chromium build** | `build.sh` also packs a CRX/zip with a `service_worker` manifest — the same tools run in Chrome, Brave, Opera, Arc, and Vivaldi |
 | 📱 **Firefox for Android** | Unguarded `browser.windows`/`browser.sessions` calls no longer kill the script on Android; the settings page gets a touch-friendly layout |
 | 🧰 **Seven tools repaired** | `scroll`, `click`, `fill`, `type`, `press`, `copy_text`, and `paste_text` failed because injected functions lost their helper — now inlined |
@@ -252,7 +257,7 @@ console.log('Navigation result:', result);
 
 | Tool | Description | Example Command |
 |------|-------------|-----------------|
-| `status` | Check connection, capabilities, queue | `{"tool": "status", "params": {}}` |
+| `status` | Check connection state (connected/reconnecting/off), capabilities, queue | `{"tool": "status", "params": {}}` |
 | `wakeup` | Prove the extension is alive / wake it from background freeze | `{"tool": "wakeup", "params": {}}` |
 | `tabs` | List, new, close, activate, restore tabs | `{"tool": "tabs", "params": {"action": "list"}}` |
 | `navigate` | Go to URL with settle wait | `{"tool": "navigate", "params": {"url": "https://example.com"}}` |
@@ -440,7 +445,7 @@ SOFTWARE.
 firefox extension, android firefox, mcp client, browse for firefox, 
 webextension, automation, screenshot, get_text, scroll, 
 opencode, claude code, ai agent, sentient override, 
-v0.2.1, mozilla addons, chromium, chrome, termux, android automation
+v0.2.2, mozilla addons, chromium, chrome, termux, android automation
 ```
 
 ## 🌐 Viral Elements
