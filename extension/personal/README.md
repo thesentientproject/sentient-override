@@ -1,4 +1,4 @@
-# Sentient Override — personal build v0.2.1
+# Sentient Override — Firefox v0.2.1
 
 [![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/network/members)
@@ -27,7 +27,7 @@
 
 ## 📖 Quick Overview
 
-**Sentient Override (personal build)** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. Think of it as a bridge between AI agents (like OpenCode, Claude Code, Cline) and your Firefox browser.
+**Sentient Override for Firefox** is a Manifest V3 WebExtension that lets an MCP (Model Context Protocol) client drive your real Firefox or Zen browser tabs. Think of it as a bridge between AI agents (like OpenCode, Claude Code, Cline) and your Firefox browser.
 
 **Core capabilities:**
 - Navigate to URLs and manage tabs
@@ -122,7 +122,7 @@
 
 ### Option 1: Download Pre-built XPI (Easiest)
 
-- **Personal sideload**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest)
+- **Firefox XPI**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest)
 
 ### Option 2: Build from Source
 
