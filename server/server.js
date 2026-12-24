@@ -306,7 +306,8 @@ try {
       if (!authorized(url)) return new Response("unauthorized", { status: 401 });
       let body;
       try { body = await req.json(); } catch { return new Response("bad json", { status: 400 }); }
-      extensionInfo = { version: String(body.version || "unknown"), tools: Array.isArray(body.tools) ? body.tools : [] };
+      // tools may be omitted (the settings page re-hellos after ext-on); keep the caps the extension last reported
+      extensionInfo = { version: String(body.version || "unknown"), tools: Array.isArray(body.tools) ? body.tools : (extensionInfo?.tools || []) };
       lastPoll = Date.now();
       userEnabled = true;
       return Response.json({ ok: true });

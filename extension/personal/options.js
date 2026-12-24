@@ -43,12 +43,22 @@ const browser = globalThis.browser ?? globalThis.chrome;
   extOn.addEventListener("click", async () => {
     await browser.storage.local.set({ extEnabled: true });
     renderExtToggle(true);
+    // The background may be parked inside its /poll long-poll and not notice
+    // extEnabled for up to 25s — re-hello now so the link restores at once.
+    try {
+      const { port, token } = await browser.storage.local.get({ port: baked.port, token: baked.token });
+      await fetch(`http://127.0.0.1:${port}/hello?token=${encodeURIComponent(String(token))}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ version: browser.runtime.getManifest().version })
+      });
+    } catch { /* companion down = it links when it is back */ }
   });
 
-  // Load safety settings from storage or use defaults
-  const storedSafety = await browser.storage.local.get({ safety: {}, confirmationMode: "semi-auto" });
+  // Load safety settings from storage or use defaults (auto = current behavior)
+  const storedSafety = await browser.storage.local.get({ safety: {}, confirmationMode: "auto" });
   const safety = storedSafety.safety || {};
-  const confirmationMode = storedSafety.confirmationMode || "semi-auto";
+  let confirmationMode = storedSafety.confirmationMode || "auto";
 
   // Apply saved safety settings
   safetyOn.classList.toggle("active", safety.enabled !== false);
@@ -60,10 +70,14 @@ const browser = globalThis.browser ?? globalThis.chrome;
 
   // Update safety rules display
   function updateSafetyRules() {
+    if (!safetyOn.classList.contains("active")) {
+      safetyRules.innerHTML = `<div class="safety-rule">Guards off: no rate limit, no flagging, nothing blocked</div>`;
+      return;
+    }
     safetyRules.innerHTML = `
       <div class="safety-rule critical">Rate limit: 1 action per ${safety.rateLimitMs || 1000}ms</div>
-      <div class="safety-rule">Max consecutive actions: ${safety.maxConsecutiveActions || 10} before confirmation</div>
-      <div class="safety-rule">Always confirm: ${(safety.requireConfirmationFor || ["payment", "password", "delete", "form_submit"]).join(", ")}</div>
+      <div class="safety-rule">Max consecutive actions: ${safety.maxConsecutiveActions || 10} before a pause</div>
+      <div class="safety-rule">Sensitive actions blocked by mode: auto = none (flagged only); semi-auto = payment + password; full = + delete + form submit</div>
     `;
   }
   updateSafetyRules();
@@ -123,7 +137,7 @@ const browser = globalThis.browser ?? globalThis.chrome;
     }
   });
 
-  // Paste text from clipboard
+  // Paste text from clipboard into the focused field of the last 127.0.0.1 tab
   document.getElementById("paste-text-btn").addEventListener("click", async () => {
     const out = document.getElementById("clipboard-status");
     out.textContent = "Reading clipboard…";
@@ -131,27 +145,28 @@ const browser = globalThis.browser ?? globalThis.chrome;
     try {
       const text = await navigator.clipboard.readText();
       if (!text) throw new Error("Clipboard is empty");
-      
-      // Send to background script to paste into active element
+
+      // The options page itself is not scriptable — target the site tab
+      const tabs = await browser.tabs.query({});
+      const tab = tabs.find(t => t.url && t.url.startsWith("http://127.0.0.1"));
+      if (!tab) throw new Error("No 127.0.0.1 browser tab open to paste into");
+
       const port = Number(portInput.value) || 19989;
       const token = tokenInput.value.trim() || "browse-firefox-local";
-      
-      const res = await fetch(`http://127.0.0.1:${port}/paste`, {
+      const res = await fetch(`http://127.0.0.1:${port}/command?token=${encodeURIComponent(token)}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: text.slice(0, 10000) })
+        body: JSON.stringify({ tool: "paste_text", args: { tab: tab.id, text: text.slice(0, 10000) } })
       });
       const result = await res.json();
-      
-      out.textContent = result.ok 
-        ? `Past "${text.slice(0, 50).replace(/\n/g, ' ')}..." into form field!`
+
+      out.textContent = result.ok
+        ? `Pasted ${text.length} chars into the focused field on the page`
         : `Failed: ${result.error || "unknown"}`;
       out.style.color = result.ok ? "var(--ok)" : "var(--err)";
-      setTimeout(() => { out.textContent = ""; }, 2500);
     } catch (err) {
       out.textContent = `Error: ${err.message}`;
       out.style.color = "var(--err)";
-      setTimeout(() => { out.textContent = ""; }, 2500);
     }
   });
 
@@ -168,28 +183,33 @@ const browser = globalThis.browser ?? globalThis.chrome;
     btn.classList.add("running");
     
     try {
-      // Send to background to run element_picker tool
+      // The options page is not scriptable — target the last normal 127.0.0.1 tab
+      const tabs = await browser.tabs.query({});
+      const tab = tabs.find(t => t.url && t.url.startsWith("http://127.0.0.1"));
+      if (!tab) throw new Error("No 127.0.0.1 browser tab open to scan");
+
       const port = Number(portInput.value) || 19989;
       const token = tokenInput.value.trim() || "browse-firefox-local";
-      
-      const res = await fetch(`http://127.0.0.1:${port}/element_picker`, {
+      const res = await fetch(`http://127.0.0.1:${port}/command?token=${encodeURIComponent(token)}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode: "text", limit: 200 })
+        body: JSON.stringify({ tool: "element_picker", args: { tab: tab.id, mode: "text", limit: 200 } })
       });
-      const result = await res.json();
-      
-      if (result.ok) {
+      const data = await res.json();
+
+      if (data.ok && data.value) {
+        const v = data.value;
+        const lines = String(v.elements || "").split("\n").slice(0, 50);
         out.innerHTML = `
-          <div><strong>Picked ${result.totalElements} elements (text mode)</strong></div>
-          <div>${result.elements.slice(0, 50).join("<br>")}${result.totalElements > 50 ? `<br>... and ${result.totalElements - 50} more` : ""}</div>
-          <div><strong>Reference map:</strong> ${Object.keys(result.refs).join(", ")}</div>
+          <div><strong>Picked ${v.totalElements} elements (text mode)</strong></div>
+          <div>${lines.join("<br>")}${v.totalElements > 50 ? `<br>... and ${v.totalElements - 50} more` : ""}</div>
+          <div><strong>Reference map:</strong> ${Object.keys(v.refs || {}).join(", ")}</div>
           <div class="element-picker-hint">
             Use: <code>click { ref: "e3" }</code>, <code>type { text: "...", selector: "e5" }</code>
           </div>
         `;
       } else {
-        out.innerHTML = `<div class="element-picker-result-error">Error: ${result.error || "Unknown"}</div>`;
+        out.innerHTML = `<div class="element-picker-result-error">Error: ${data.error || "Unknown"}</div>`;
       }
     } catch (err) {
       out.innerHTML = `<div class="element-picker-result-error">Error: ${err.message}</div>`;
@@ -207,27 +227,32 @@ const browser = globalThis.browser ?? globalThis.chrome;
     btn.classList.add("running");
     
     try {
+      // The options page is not scriptable — target the last normal 127.0.0.1 tab
+      const tabs = await browser.tabs.query({});
+      const tab = tabs.find(t => t.url && t.url.startsWith("http://127.0.0.1"));
+      if (!tab) throw new Error("No 127.0.0.1 browser tab open to scan");
+
       const port = Number(portInput.value) || 19989;
       const token = tokenInput.value.trim() || "browse-firefox-local";
-      
-      const res = await fetch(`http://127.0.0.1:${port}/element_picker`, {
+      const res = await fetch(`http://127.0.0.1:${port}/command?token=${encodeURIComponent(token)}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode: "elements", limit: 200 })
+        body: JSON.stringify({ tool: "element_picker", args: { tab: tab.id, mode: "elements", limit: 200 } })
       });
-      const result = await res.json();
-      
-      if (result.ok) {
+      const data = await res.json();
+
+      if (data.ok && data.value) {
+        const v = data.value;
         out.innerHTML = `
-          <div><strong>Picked ${result.totalElements} elements (interactive mode)</strong></div>
-          <div>${result.elements.join("<br>")}</div>
-          <div><strong>Reference map:</strong> ${Object.keys(result.refs).join(", ")}</div>
+          <div><strong>Picked ${v.totalElements} elements (interactive mode)</strong></div>
+          <div>${String(v.elements || "").split("\n").join("<br>")}</div>
+          <div><strong>Reference map:</strong> ${Object.keys(v.refs || {}).join(", ")}</div>
           <div class="element-picker-hint">
             Use: <code>click { ref: "e3" }</code>, <code>type { text: "...", selector: "e5" }</code>, <code>fill { ref: "e2", value: "text" }</code>
           </div>
         `;
       } else {
-        out.innerHTML = `<div class="element-picker-result-error">Error: ${result.error || "Unknown"}</div>`;
+        out.innerHTML = `<div class="element-picker-result-error">Error: ${data.error || "Unknown"}</div>`;
       }
     } catch (err) {
       out.innerHTML = `<div class="element-picker-result-error">Error: ${err.message}</div>`;
@@ -318,11 +343,12 @@ const browser = globalThis.browser ?? globalThis.chrome;
     safetyOff.classList.remove("active");
     modeOptions.forEach(opt => {
       opt.classList.remove("active");
-      if (opt.dataset.mode === "semi-auto") opt.classList.add("active");
+      if (opt.dataset.mode === "auto") opt.classList.add("active");
     });
+    confirmationMode = "auto";
     await browser.storage.local.set({ 
-      safety: { enabled: true, rateLimitMs: 1000, maxConsecutiveActions: 10, requireConfirmationFor: ["payment", "password", "delete", "form_submit"] },
-      confirmationMode: "semi-auto"
+      safety: { enabled: true, rateLimitMs: 1000, maxConsecutiveActions: 10 },
+      confirmationMode: "auto"
     });
     updateSafetyRules();
     displayConfigPrompt();

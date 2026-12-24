@@ -9,61 +9,70 @@ const browser = globalThis.browser ?? globalThis.chrome;
 const EXT_VERSION = "0.2.3";
 const TOOL_NAMES = ["status", "tabs", "tabs.activate", "tabs.restore", "tabs.recent", "navigate", "snapshot", "get_text", "scroll", "click", "fill", "type", "press", "wait_for", "screenshot"];
 
-// SAFETY GUARDS CONFIGURATION
+// SAFETY GUARDS CONFIGURATION (defaults; the settings page can override the
+// rate numbers via stored `safety`, and switch guards off entirely)
 const SAFETY_CONFIG = {
   rateLimitMs: 1000,           // Minimum ms between actions
-  maxConsecutiveActions: 10,   // Max actions before requiring confirmation
-  requireConfirmationFor: ["payment", "password", "delete", "form_submit"],
-  blockedUrls: [],             // Patterns to always confirm
-  allowedDomains: []           // Domains where restrictions can be lifted
+  maxConsecutiveActions: 10    // Max actions before the rate limit trips
+};
+
+// Sensitive-action categories (README: payment, password, delete, form_submit),
+// detected over the whole tool call so every entry point is covered.
+const SENSITIVE_PATTERNS = [
+  ["payment", /\b(payment|checkout|purchase|billing|credit[- ]?card)\b/i],
+  ["password", /\b(password|passwd|credential|secret)\b/i],
+  ["delete", /\b(delete|remove|uninstall|purge)\b/i],
+  ["form_submit", /\b(submit|sign[- ]?in|log[- ]?in)\b/i]
+];
+// What each confirmation mode refuses (auto refuses nothing).
+const MODE_BLOCKS = {
+  "semi-auto": ["payment", "password"],
+  "full": ["payment", "password", "delete", "form_submit"]
 };
 
 // Track action count for rate limiting
 let actionCount = 0;
 let lastActionTime = 0;
 
-// SAFETY: Check if action requires confirmation
-function requiresConfirmation(tool, args) {
-  if (SAFETY_CONFIG.requireConfirmationFor.length === 0) return false;
-  
-  // Check for sensitive operations
-  const actionType = getActionType(tool, args);
-  return SAFETY_CONFIG.requireConfirmationFor.includes(actionType);
+function getActionType(tool, args) {
+  const hay = `${tool} ${JSON.stringify(args || {})}`;
+  for (const [type, re] of SENSITIVE_PATTERNS) if (re.test(hay)) return type;
+  return "action";
 }
 
-function getActionType(tool, args) {
-  switch (tool) {
-    case "fill":
-    case "type":
-      return args.value && args.value.match(/[\$\%\@\/\?\=\&\|\~]/) ? "password" : "form_fill";
-    case "click":
-      if (args.ref?.includes("submit") || args.ref?.includes("login")) return "form_submit";
-      return "click";
-    case "navigate":
-      return "navigation";
-    default:
-      return "action";
-  }
+// Current guards state, read fresh so the settings page applies at once.
+async function safetyPrefs() {
+  const { safety = {}, confirmationMode = "auto" } =
+    await browser.storage.local.get({ safety: {}, confirmationMode: "auto" });
+  return {
+    guardsOn: safety.enabled !== false,
+    mode: confirmationMode || "auto",
+    cfg: {
+      rateLimitMs: Number.isFinite(safety.rateLimitMs) ? safety.rateLimitMs : SAFETY_CONFIG.rateLimitMs,
+      maxConsecutiveActions: Number.isFinite(safety.maxConsecutiveActions)
+        ? safety.maxConsecutiveActions : SAFETY_CONFIG.maxConsecutiveActions
+    }
+  };
 }
 
 // Check rate limiting
-function checkRateLimit() {
+function checkRateLimit(cfg) {
   const now = Date.now();
   const timeSinceLast = now - lastActionTime;
   
-  if (timeSinceLast < SAFETY_CONFIG.rateLimitMs) {
+  if (timeSinceLast < cfg.rateLimitMs) {
     return false; // Too soon, wait more
   }
   
   // Reset counter if enough time passed
-  if (timeSinceLast > SAFETY_CONFIG.rateLimitMs * 2) {
+  if (timeSinceLast > cfg.rateLimitMs * 2) {
     actionCount = 0;
   }
   
   actionCount++;
   lastActionTime = now;
   
-  if (actionCount >= SAFETY_CONFIG.maxConsecutiveActions) {
+  if (actionCount >= cfg.maxConsecutiveActions) {
     return false; // Too many consecutive actions
   }
   
@@ -71,14 +80,25 @@ function checkRateLimit() {
 }
 
 async function safeRun(tool, args) {
-  if (!checkRateLimit()) {
-    throw new Error(`Rate limit exceeded. Wait ${SAFETY_CONFIG.rateLimitMs}ms between actions. [tool=${tool} count=${actionCount}/${SAFETY_CONFIG.maxConsecutiveActions}]`);
+  const { guardsOn, mode, cfg } = await safetyPrefs();
+  const actionType = getActionType(tool, args);
+  const sensitive = actionType !== "action";
+  if (guardsOn) {
+    if (!checkRateLimit(cfg)) {
+      throw new Error(`Rate limit exceeded. Wait ${cfg.rateLimitMs}ms between actions. [tool=${tool} count=${actionCount}/${cfg.maxConsecutiveActions}]`);
+    }
+    const blocked = MODE_BLOCKS[mode] || [];
+    if (sensitive && blocked.includes(actionType)) {
+      throw new Error(`[safety=${mode} blocked] ${actionType} action refused — change mode in settings to run it`);
+    }
+    if (sensitive) console.log(`[SAFETY] ${tool} flagged as ${actionType} (mode=${mode})`, args);
   }
-  if (requiresConfirmation(tool, args)) {
-    // No confirmation UI exists yet; auto-proceed with a log warning.
-    console.log(`[SAFETY] ${tool} flagged as ${getActionType(tool, args)}; auto-proceeding`, args);
+  const value = await pickerRun(tool, args);
+  // Flag sensitive results so agents (and tests) can see it happened.
+  if (guardsOn && sensitive && value && typeof value === "object" && !Array.isArray(value)) {
+    return { ...value, flagged: actionType };
   }
-  return await pickerRun(tool, args);
+  return value;
 }
 
 async function run(tool, args) {
@@ -691,9 +711,10 @@ async function copyTextFn({ ref, mode }) {
  * paste_text - Pastes clipboard content into active element or specified element
  * Usage: { tool: "paste_text", args: { selector: "element selector" } }
  */
-async function pasteTextFn({ selector }) {
-  // Read clipboard content
-  const text = await navigator.clipboard.readText();
+async function pasteTextFn({ selector, text: providedText }) {
+  // Read clipboard content; the settings page passes it directly because the
+  // target tab may not be the focused document when its button is clicked
+  const text = providedText ?? await navigator.clipboard.readText();
   
   if (!text) {
     throw new Error("Clipboard is empty");

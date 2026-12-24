@@ -242,7 +242,7 @@
 
     <section class="card">
       <h2>Safety & Confirmation</h2>
-      <p>Control how the extension handles sensitive actions and confirms risky operations.</p>
+      <p>Control how the extension handles sensitive actions: what runs, what gets flagged, what gets blocked.</p>
       
       <div class="safety-toggle">
         <span>Safety Guards:</span>
@@ -252,15 +252,15 @@
       
       <div class="confirmation-mode" style="margin: 16px 0;">
         <span>Confirmation Mode:</span>
-        <div class="mode-option active" data-mode="auto">Auto (all actions run without confirmation)</div>
-        <div class="mode-option" data-mode="semi-auto">Semi-auto (risky actions only)</div>
-        <div class="mode-option" data-mode="full">Full (all actions confirm)</div>
+        <div class="mode-option active" data-mode="auto">Auto (default): rate limited + flagged, everything runs</div>
+        <div class="mode-option" data-mode="semi-auto">Semi-auto (blocks payment + password)</div>
+        <div class="mode-option" data-mode="full">Full (also blocks delete + form submits)</div>
       </div>
       
       <div class="safety-rules" id="safety-rules">
         <div class="safety-rule critical">Rate limit: 1 action per second</div>
-        <div class="safety-rule">Max consecutive actions: 10 before confirmation</div>
-        <div class="safety-rule">Always confirm: payment, password, delete, form submit</div>
+        <div class="safety-rule">Max consecutive actions: 10 before a pause</div>
+        <div class="safety-rule">Sensitive actions blocked by mode: auto = none (flagged only); semi-auto = payment + password; full = + delete + form submit</div>
       </div>
       
       <p class="hint">

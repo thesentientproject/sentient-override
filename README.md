@@ -96,10 +96,19 @@ The background script enforces limits before any action runs:
 - **Rate limit.** One action per second; after ten quick actions it pauses
   until two seconds of quiet.
 - **Sensitive actions.** `payment`, `password`, `delete`, and `form_submit`
-  are flagged and logged as they run.
+  are detected from the whole tool call. What happens to them depends on the
+  mode.
 
-Settings has a safety switch and three confirmation modes (auto, semi-auto,
-full). Preferences persist between sessions.
+Settings has a safety switch and three confirmation modes:
+
+- **Guards off** — no rate limit, no flagging, nothing blocked.
+- **Auto** (default) — rate limited and flagged, every action runs.
+- **Semi-auto** — additionally refuses `payment` and `password`.
+- **Full** — additionally refuses `delete` and `form_submit`.
+
+A refused action returns
+`[safety=<mode> blocked] <type> action refused — change mode in settings to run it`.
+Preferences persist between sessions.
 
 ## Build from source
 
