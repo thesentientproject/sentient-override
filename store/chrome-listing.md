@@ -68,6 +68,11 @@ Everything travels over localhost (127.0.0.1). Nothing goes to the internet.
 - **Connection notifications** (optional, toggleable): connected, reconnected,
   companion unreachable
 - **Manual on/off switch** and a state-aware "Test connection" button in settings
+- **Safety modes** — Guards Off, Auto (default), Semi-auto, Full: Auto
+  rate-limits and flags risky actions in the log, Semi-auto also refuses
+  payment and password fields, Full additionally refuses deletes and form
+  submits; a refused command returns an error naming the mode, changeable
+  in settings
 
 ## Privacy
 
