@@ -163,6 +163,14 @@
     .help-email a { color: var(--accent); font-weight: 600; text-decoration: none; }
     .help-email a:hover { text-decoration: underline; }
 
+    .donate-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #fff; padding: 10px 18px;
+      border-radius: 8px; font-weight: 600; text-decoration: none;
+    }
+    .donate-btn:hover { filter: brightness(1.06); }
+    .donate-btn svg { flex: none; }
+
     /* Firefox for Android opens options_ui in a tab on a narrow screen. */
     @media (max-width: 640px) {
       body { padding: 20px 14px; }
@@ -175,6 +183,7 @@
       button { padding: 12px 16px; flex: 1 1 auto; min-height: 44px; }
       .mode-option, .toggle-btn { min-height: 44px; display: flex; align-items: center; }
       .clipboard-btn, .element-picker-btn { width: 100%; margin: 6px 0; min-height: 44px; }
+      .donate-btn { min-height: 44px; justify-content: center; }
       .prompt-box { font-size: 11px; word-break: break-all; }
       code { word-break: break-all; }
     }
@@ -234,7 +243,7 @@
       
       <button id="reset">Reset to Defaults</button>
       <p class="hint">
-        <a href="https://github.com/xyro-nyx/sentient-override" target="_blank" rel="noopener">
+        <a href="https://github.com/thesentientproject/sentient-override" target="_blank" rel="noopener">
           GitHub repo
         </a> for build instructions.
       </p>
@@ -264,7 +273,7 @@
       </div>
       
       <p class="hint">
-        <a href="https://github.com/xyro-nyx/sentient-override" target="_blank" rel="noopener">
+        <a href="https://github.com/thesentientproject/sentient-override" target="_blank" rel="noopener">
           GitHub repo
         </a> for safety configuration details.
       </p>
@@ -323,6 +332,20 @@
         Something not working? Email me the companion log output and the page URL you were on — that is usually enough to reproduce it.
       </p>
       <p class="help-email"><a href="mailto:xyro-nyx@proton.me">xyro-nyx@proton.me</a></p>
+    </section>
+
+    <section class="card">
+      <h2>Support the project</h2>
+      <p class="help-lead">If this extension helps you, consider a donation:</p>
+      <div class="row" style="margin-top: 12px;">
+        <a class="donate-btn" href="https://github.com/sponsors/xyro-nyx" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M8 13.5C7.5 13.5 1 9.5 1 5.5A3.75 3.75 0 0 1 8 3.2A3.75 3.75 0 0 1 15 5.5C15 9.5 8 13.5 8 13.5Z"/>
+          </svg>
+          <span>GitHub Sponsors</span>
+        </a>
+      </div>
+      <p class="hint">Donations help cover the repository and build costs.</p>
     </section>
   </main>
   <script src="options.js"></script>

@@ -15,7 +15,7 @@ the extension notifies you when it connects, reconnects, or is lost.
 ## Install (Firefox)
 
 1. Download `sentient-override-firefox.xpi` from the
-   [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest).
+   [latest release](https://github.com/thesentientproject/sentient-override/releases/latest).
    Keep the `.xpi` extension. Firefox only accepts add-ons whose name ends in
    `.xpi`; a download that arrives as `.zip` is rejected as corrupt. If the
    `.xpi` still loads as corrupt, grab `sentient-override-firefox.zip` instead,
@@ -28,7 +28,7 @@ the extension notifies you when it connects, reconnects, or is lost.
 ## Install (Chromium)
 
 1. Download `sentient-override-chromium.crx` from the
-   [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest).
+   [latest release](https://github.com/thesentientproject/sentient-override/releases/latest).
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Drag the `.crx` file onto the page to install it. If your browser rejects
    the file, download `sentient-override-chromium.zip`, unzip it, and use
@@ -150,7 +150,7 @@ In order:
 
 1. [xyro-nyx](https://github.com/xyro-nyx) — profile and project index
 2. [thesentientproject.github.io](https://github.com/xyro-nyx/thesentientproject.github.io) — project website
-3. [sentient-inference](https://github.com/xyro-nyx/sentient-inference) — AI inference gateway
+3. [sentient-inference](https://github.com/thesentientproject/sentient-inference) — AI inference gateway
 4. **This repository** — browser extension for AI agents
 5. [netmoat](https://github.com/xyro-nyx/netmoat) — no-root Android firewall
 

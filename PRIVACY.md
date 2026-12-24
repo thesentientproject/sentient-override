@@ -40,4 +40,4 @@ project repository.
 ## Contact
 
 Questions: **xyro-nyx@proton.me** — or open an issue at
-<https://github.com/xyro-nyx/sentient-override>.
+<https://github.com/thesentientproject/sentient-override>.

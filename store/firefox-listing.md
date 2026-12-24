@@ -13,8 +13,8 @@ Iceraven and other Firefox forks without any about:config changes.
 | Version | 0.2.3 (from the manifest) |
 | Category | Web Development (fallback: Other) |
 | Support email | xyro-nyx@proton.me |
-| Homepage | <https://github.com/xyro-nyx/sentient-override> |
-| Privacy policy | <https://github.com/xyro-nyx/sentient-override/blob/master/PRIVACY.md> |
+| Homepage | <https://github.com/thesentientproject/sentient-override> |
+| Privacy policy | <https://github.com/thesentientproject/sentient-override/blob/master/PRIVACY.md> |
 | License | MIT |
 | Tags | automation, ai, mcp, developer-tools, browser-automation |
 | Data practices | Manifest already declares `data_collection_permissions: none` |
@@ -88,7 +88,7 @@ to 127.0.0.1 on your machine. Full policy: PRIVACY.md in the project repo.
 
 ## Support
 
-xyro-nyx@proton.me · <https://github.com/xyro-nyx/sentient-override>
+xyro-nyx@proton.me · <https://github.com/thesentientproject/sentient-override>
 ```
 
 ## Notes for reviewers (paste into the reviewer-notes box)
@@ -106,7 +106,7 @@ user's explicit request. notifications report the local link state.
 End-to-end check: follow the repo README to run the companion, load the XPI,
 open the extension's settings and press "Test connection".
 
-Source code: https://github.com/xyro-nyx/sentient-override (master, MIT).
+Source code: https://github.com/thesentientproject/sentient-override (master, MIT).
 ```
 
 ## Screenshots

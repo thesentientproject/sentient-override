@@ -13,7 +13,7 @@ Edge and Opera are separate, free submissions (bottom of this file).
 | Title | `Sentient Override` (≤ 45 chars) |
 | Category | Developer Tools |
 | Language | English |
-| Privacy policy | <https://github.com/xyro-nyx/sentient-override/blob/master/PRIVACY.md> |
+| Privacy policy | <https://github.com/thesentientproject/sentient-override/blob/master/PRIVACY.md> |
 | Icon | from the manifest (128×128 ✓) |
 | Screenshots | 1280×800 (captured in the live test session → `screenshots/`) |
 
@@ -87,7 +87,7 @@ to 127.0.0.1 on your machine. Full policy: PRIVACY.md in the project repo.
 
 ## Support
 
-xyro-nyx@proton.me · <https://github.com/xyro-nyx/sentient-override>
+xyro-nyx@proton.me · <https://github.com/thesentientproject/sentient-override>
 
 ---
 

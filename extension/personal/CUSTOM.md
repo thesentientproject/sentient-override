@@ -4,7 +4,7 @@ This is the **Firefox** version of Sentient Override, built for Firefox Android 
 
 ## 📦 Download
 
-- **GitHub Release**: [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest) — direct download, includes all icons (16/48/128px) and built manifest.
+- **GitHub Release**: [latest release](https://github.com/thesentientproject/sentient-override/releases/latest) — direct download, includes all icons (16/48/128px) and built manifest.
 - Clone this repo and run `./build.sh` to rebuild from source.
 
 ## 🛠️ Installation

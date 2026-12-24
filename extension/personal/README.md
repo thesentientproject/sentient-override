@@ -1,8 +1,8 @@
 # Sentient Override — Firefox v0.2.3
 
-[![GitHub Stars](https://img.shields.io/github/stars/xyro-nyx/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/xyro-nyx/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/network/members)
-[![GitHub Watchers](https://img.shields.io/github/watchers/xyro-nyx/sentient-override?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/xyro-nyx/sentient-override/watchers)
+[![GitHub Stars](https://img.shields.io/github/stars/thesentientproject/sentient-override?style=for-the-badge&label=stars&color=ff6b6b)](https://github.com/thesentientproject/sentient-override/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/thesentientproject/sentient-override?style=for-the-badge&label=forks&color=ff6b6b)](https://github.com/thesentientproject/sentient-override/network/members)
+[![GitHub Watchers](https://img.shields.io/github/watchers/thesentientproject/sentient-override?style=for-the-badge&label=watchers&color=ff6b6b)](https://github.com/thesentientproject/sentient-override/watchers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Twitter: @xyro_nyx](https://img.shields.io/twitter/follow/xyro_nyx?style=for-the-badge&label=Follow&color=1da1f)](https://twitter.com/xyro_nyx)
 [![Discord](https://img.shields.io/discord/invite?style=for-the-badge&label=discord&color=7289da)](https://discord.gg/)
@@ -96,7 +96,7 @@
 
 ### Quick Install (Sideload)
 
-1. **Build the XPI** (or download from [latest release](https://github.com/xyro-nyx/sentient-override/releases/latest)):
+1. **Build the XPI** (or download from [latest release](https://github.com/thesentientproject/sentient-override/releases/latest)):
 
    ```bash
    cd sentient-override
@@ -137,13 +137,13 @@
 
 ### Option 1: Download Pre-built XPI (Easiest)
 
-- **Firefox XPI**: [sentient-override-firefox.xpi](https://github.com/xyro-nyx/sentient-override/releases/latest) — if Firefox rejects it as corrupt, download `sentient-override-firefox.zip`, unzip, and pick the `manifest.json` inside
+- **Firefox XPI**: [sentient-override-firefox.xpi](https://github.com/thesentientproject/sentient-override/releases/latest) — if Firefox rejects it as corrupt, download `sentient-override-firefox.zip`, unzip, and pick the `manifest.json` inside
 
 ### Option 2: Build from Source
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/xyro-nyx/sentient-override.git
+git clone https://github.com/thesentientproject/sentient-override.git
 cd sentient-override
 
 # 2. Build the XPI
@@ -380,7 +380,7 @@ console.log('Navigation result:', result);
 
 ### Bug Reports & Feature Requests
 
-1. Check the [GitHub Issues](https://github.com/xyro-nyx/sentient-override/issues) first
+1. Check the [GitHub Issues](https://github.com/thesentientproject/sentient-override/issues) first
 2. Open a new issue with:
    - Clear title
    - Steps to reproduce
@@ -437,8 +437,8 @@ SOFTWARE.
 
 | Support Channel | Link |
 |-----------------|------|
-| **GitHub Discussions** | [discussions/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/discussions) |
-| **GitHub Issues** | [issues/xyro-nyx/sentient-override](https://github.com/xyro-nyx/sentient-override/issues) |
+| **GitHub Discussions** | [discussions/thesentientproject/sentient-override](https://github.com/thesentientproject/sentient-override/discussions) |
+| **GitHub Issues** | [issues/thesentientproject/sentient-override](https://github.com/thesentientproject/sentient-override/issues) |
 | **Twitter** | [@xyro_nyx](https://twitter.com/xyro_nyx) |
 | **Email** | xyro-nyx@proton.me |
 
