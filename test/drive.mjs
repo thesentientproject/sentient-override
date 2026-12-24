@@ -17,7 +17,7 @@ let nextId = 1;
 // The extension rate-limits to one action/second and takes a 2s quiet pause
 // after every ten actions (README, Safety). Pace calls the same way.
 let actions = 0;
-const pace = () => new Promise((r) => setTimeout(r, ++actions % 10 === 0 ? 2600 : 1150));
+const pace = () => new Promise((r) => setTimeout(r, ++actions % 8 === 0 ? 2600 : 1150));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 child.stdout.on("data", (d) => {
@@ -103,7 +103,8 @@ check("tabs.list", listTabs.ok && tabArr.length > 0, `${tabArr.length} tabs`);
 
 // --- read the page ---
 const snap = await call("snapshot", { tab, limit: 60 });
-const snapRefs = [...JSON.stringify(snap.value || {}).matchAll(/"ref"\s*:\s*"(e\d+)"/g)].map((m) => m[1]);
+const snapRefs = [...JSON.stringify(snap.value || {}).matchAll(/"ref"\s*:\s*"(e\d+)"/g)].map((m) => m[1])
+  .concat(((snap.value || {}).lines || []).map((l) => String(l).split(/\s+/)[0]).filter((x) => /^e\d+$/.test(x)));
 check("snapshot has refs", snap.ok && snapRefs.length > 0, `${snapRefs.length} refs (${snapRefs.slice(0, 5).join(",")})`);
 
 const txt = await call("get_text", { tab, offset: 0, length: 300 });
@@ -187,9 +188,11 @@ check("tabs.close", close.ok, JSON.stringify(close.value ?? close.error).slice(0
 const recent = await call("tabs", { action: "recent" });
 check("tabs.recent", recent.ok, JSON.stringify(recent.value ?? recent.error).slice(0, 110));
 
-const sessionId = recent.ok && typeof recent.value === "object" ? (recent.value.sessionId || recent.value.session) : undefined;
-if (sessionId) {
-  const restore = await call("tabs", { action: "restore", sessionId, index: 0 });
+const recentList = recent.ok && typeof recent.value === "object" ? (recent.value.recentlyClosed || []) : [];
+// Firefox ESR's getRecentlyClosed() never exposes sessionId, so restore by index:
+// the extension then restores the most recent closed session, which is this entry.
+if (recentList.length) {
+  const restore = await call("tabs", { action: "restore", index: 0 });
   check("tabs.restore", restore.ok, JSON.stringify(restore.value ?? restore.error).slice(0, 110));
   // close the restored test tab again so nothing is left behind
   const after = await call("tabs", { action: "list" });
@@ -198,7 +201,7 @@ if (sessionId) {
   for (const tb of leftovers) await call("tabs", { action: "close", tab: tb.id ?? tb.tabId });
   info("cleanup", `closed ${leftovers.length} leftover test tab(s)`);
 } else {
-  info("tabs.restore", "skipped — no sessionId from tabs.recent");
+  info("tabs.restore", "skipped — no recently closed tabs");
 }
 
 console.log(`\nTOTAL pass=${pass} fail=${fail}`);

@@ -72,7 +72,7 @@ function checkRateLimit() {
 
 async function safeRun(tool, args) {
   if (!checkRateLimit()) {
-    throw new Error(`Rate limit exceeded. Wait ${SAFETY_CONFIG.rateLimitMs}ms between actions.`);
+    throw new Error(`Rate limit exceeded. Wait ${SAFETY_CONFIG.rateLimitMs}ms between actions. [tool=${tool} count=${actionCount}/${SAFETY_CONFIG.maxConsecutiveActions}]`);
   }
   if (requiresConfirmation(tool, args)) {
     // No confirmation UI exists yet; auto-proceed with a log warning.
@@ -413,14 +413,18 @@ async function dispatchRun(tool, args) {
 
     case "navigate": {
       let tabId;
+      let beforeUrl = null;
       if (args.tab !== undefined && args.tab !== null && args.tab !== "") {
         tabId = await resolveTab(args.tab);
+        beforeUrl = (await getTab(tabId)).url;
         await browser.tabs.update(tabId, { url: args.url, active: Boolean(args.active) });
       } else {
         const tab = await createTab(args.url, args.active);
         tabId = tab.id;
       }
-      const loaded = await waitForLoad(tabId, 12000);
+      const loaded = beforeUrl !== null
+        ? await waitForNavSettle(tabId, beforeUrl, 12000)
+        : await waitForLoad(tabId, 12000);
       return { tab: tabId, url: loaded?.url || args.url, title: loaded?.title || "" };
     }
 
@@ -756,14 +760,14 @@ async function clipboardRun(tool, args) {
       const tabId = await resolveTab(args.tab);
       const tab = await getTab(tabId);
       if (!isScriptableUrl(tab.url)) throw new Error(`cannot copy text from internal page: ${tab.url}`);
-      return inject(tabId, copyTextFn, [args]);
+      return inject(tabId, copyTextFn, [{ ...args, ref: args.ref || args.selector, selector: args.selector || args.ref }]);
     }
     
     case "paste_text": {
       const tabId = await resolveTab(args.tab);
       const tab = await getTab(tabId);
       if (!isScriptableUrl(tab.url)) throw new Error(`cannot paste text from internal page: ${tab.url}`);
-      return inject(tabId, pasteTextFn, [args]);
+      return inject(tabId, pasteTextFn, [{ ...args, ref: args.ref || args.selector, selector: args.selector || args.ref }]);
     }
     
     default:
@@ -804,12 +808,11 @@ function elementPickerFn(mode, limit) {
   const elementsList = Array.from(document.querySelectorAll(selector)).filter((el) => {
     const r = el.getBoundingClientRect();
     // Filter out invisible, too small, or hidden elements
-    return r.width > 0 && r.height > 0 && 
-           !el.offsetParent?.offsetParent?.style.display === 'none' &&
-           el.offsetWidth > 5 && el.offsetHeight > 5;
+    return r.width > 0 && r.height > 0 && el.offsetWidth > 5 && el.offsetHeight > 5;
   }).slice(0, limit || 200);
   
   elementsList.forEach((el, index) => {
+    const r = el.getBoundingClientRect();
     const ref = `e${index + 1}`;
     el.setAttribute("data-browse-ref", ref);
     
