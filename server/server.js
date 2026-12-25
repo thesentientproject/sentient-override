@@ -32,6 +32,10 @@ mkdirSync(screenshotsDir, { recursive: true });
 
 const commandQueue = [];
 let pollWaiters = [];
+let activePoll = null; // newest /poll; older waiting requests belong to a dead/restarted worker
+const inFlight = new Map(); // command id -> message handed to extension, awaiting /result
+const DBG = process.env.BROWSE_DEBUG === "1";
+const dbg = (...a) => { if (DBG) console.error("[dbg]", new Date().toISOString().slice(11, 23), ...a); };
 let lastPoll = 0;
 let extensionInfo = null; // from POST /hello (custom extension); null = legacy/unknown
 let userEnabled = true;   // manual switch: false only after POST /bye (settings page)
@@ -257,8 +261,11 @@ async function enqueue(tool, args, timeoutMs = 30000) {
       : "extension is turned off in its settings - turn it back on to drive the browser");
   }
   const id = String(++requestId);
+  dbg("enqueue id=" + id + " tool=" + tool + " args=" + JSON.stringify(args || {}) + " timeout=" + timeoutMs);
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
+      dbg("timeout id=" + id + " tool=" + tool);
+      inFlight.delete(id);
       pending.delete(id);
       reject(new Error(`timed out waiting for extension (tool: ${tool})`));
     }, timeoutMs);
@@ -306,6 +313,18 @@ try {
       if (!authorized(url)) return new Response("unauthorized", { status: 401 });
       let body;
       try { body = await req.json(); } catch { return new Response("bad json", { status: 400 }); }
+      dbg("hello version=" + body.version + " tools=" + (Array.isArray(body.tools) ? body.tools.length : "?"));
+      // A worker that restarted may have swallowed read-only commands in flight;
+      // hand those to the new poller (side-effecting commands still time out).
+      for (const msg of [...inFlight.values()]) {
+        const action = msg.args?.action || "list";
+        const readOnly = ["snapshot", "get_text", "screenshot", "wait_for", "element_picker", "get_picker_state", "status", "wakeup"].includes(msg.tool)
+          || (msg.tool === "tabs" && (action === "list" || action === "recent"));
+        if (readOnly) {
+          inFlight.delete(msg.id);
+          commandQueue.unshift(msg);
+        }
+      }
       // tools may be omitted (the settings page re-hellos after ext-on); keep the caps the extension last reported
       extensionInfo = { version: String(body.version || "unknown"), tools: Array.isArray(body.tools) ? body.tools : (extensionInfo?.tools || []) };
       lastPoll = Date.now();
@@ -347,25 +366,45 @@ try {
         return new Response("unauthorized", { status: 401 });
       }
       lastPoll = Date.now();
+      dbg("poll start activePoll=" + !!activePoll + " queue=" + commandQueue.length);
+      if (activePoll) activePoll.supersede();
+      let outcome = "command";
       if (!commandQueue.length) {
         await new Promise((resolve) => {
-          const wake = () => { clearTimeout(timer); resolve(); };
-          const timer = setTimeout(() => {
-            pollWaiters = pollWaiters.filter((waiter) => waiter !== wake);
+          let done = false;
+          let timer;
+          const finish = (why) => {
+            if (done) return;
+            done = true;
+            outcome = why;
+            dbg("poll finish why=" + why + " queue=" + commandQueue.length);
+            clearTimeout(timer);
+            pollWaiters = pollWaiters.filter((w) => w !== wake);
+            if (activePoll?.wake === wake) activePoll = null;
             resolve();
-          }, 25000);
+          };
+          const wake = () => finish("command");
+          timer = setTimeout(() => finish("timeout"), 10000);
+          activePoll = { wake, supersede: () => finish("superseded") };
           pollWaiters.push(wake);
         });
         lastPoll = Date.now();
       }
-      return Response.json(commandQueue.shift() || { type: "keepalive" });
+      // A superseded waiter must not steal a queued command from the live poller.
+      if (outcome === "superseded") return Response.json({ type: "keepalive" });
+      const msg = commandQueue.shift() || { type: "keepalive" };
+      if (msg.type === "command") inFlight.set(msg.id, msg);
+      dbg("poll return outcome=" + outcome + " msg=" + (msg.type || "") + " id=" + (msg.id || "") + " tool=" + (msg.tool || "") + " queue=" + commandQueue.length);
+      return Response.json(msg);
     }
     if (url.pathname === "/result") {
       if (!authorized(url)) return new Response("unauthorized", { status: 401 });
       let reply;
       try { reply = await req.json(); } catch { return new Response("bad json", { status: 400 }); }
       const waiter = pending.get(String(reply.id));
+      dbg("result id=" + reply.id + " ok=" + reply.ok + " known=" + !!waiter + " error=" + (reply.error || ""));
       if (!waiter) return Response.json({ ignored: true });
+      inFlight.delete(String(reply.id));
       pending.delete(String(reply.id));
       if (reply.ok) waiter.resolve(reply.value);
       else waiter.reject(new Error(reply.error || "extension error"));
@@ -433,7 +472,8 @@ async function handle(message) {
             port,
           };
         }
-        return rpcResult(id, { content: contentOf(value), structuredContent: value, isError: false });
+        const structured = (value !== null && typeof value === "object" && !Array.isArray(value)) ? { structuredContent: value } : {};
+        return rpcResult(id, { content: contentOf(value), ...structured, isError: false });
       }
       let value = await callExtension(name, params.arguments || {}, TOOL_TIMEOUTS[name] || 30000);
       if (name === "screenshot" && value?.dataUrl) {
@@ -442,7 +482,8 @@ async function handle(message) {
         writeFileSync(filepath, Buffer.from(value.dataUrl.split(",")[1] || "", "base64"));
         value = { tab: value.tab, windowId: value.windowId ?? null, format: value.format || "png", path: filepath };
       }
-      return rpcResult(id, { content: contentOf(value), structuredContent: value, isError: false });
+      const structured = (value !== null && typeof value === "object" && !Array.isArray(value)) ? { structuredContent: value } : {};
+      return rpcResult(id, { content: contentOf(value), ...structured, isError: false });
     } catch (error) {
       return rpcResult(id, { content: contentOf(error.message), isError: true });
     }

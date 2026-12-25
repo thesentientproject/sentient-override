@@ -383,7 +383,9 @@ async function dispatchRun(tool, args) {
     case "tabs": {
       if (args.action === "new" || (!args.action && args.url)) {
         const tab = await createTab(args.url || "about:blank", args.active);
-        return { tab: tab.id, url: tab.url, windowId: tab.windowId };
+        let out = tab;
+        try { if (!out?.url && out?.id != null) out = await getTab(out.id); } catch { /* best effort */ }
+        return { tab: out?.id ?? tab?.id ?? null, url: out?.url || args.url || "about:blank", windowId: out?.windowId ?? tab?.windowId ?? null, title: out?.title || "" };
       }
       if (args.action === "close") {
         const tabId = await resolveTab(args.tab);
@@ -401,11 +403,13 @@ async function dispatchRun(tool, args) {
           throw new Error("tabs.recent requires the sessions API, which Firefox for Android does not implement");
         }
         const closed = await browser.sessions.getRecentlyClosed({ maxResults: 10 });
+        const sidOf = (s) => s.sessionId ?? s.tab?.sessionId ?? null;
         return {
           recentlyClosed: closed.map((s, i) => ({
             index: i,
-            sessionId: s.sessionId,
-            tab: s.tab ? { id: s.tab.id, url: s.tab.url, title: s.tab.title } : null,
+            sessionId: sidOf(s),
+            tab: s.tab ? { id: s.tab.id, url: s.tab.url, title: s.tab.title, sessionId: s.tab.sessionId ?? s.sessionId ?? null } : null,
+            windowId: s.window?.id ?? s.tab?.windowId ?? null,
             closedAt: s.lastModified,
           })),
         };
@@ -415,12 +419,16 @@ async function dispatchRun(tool, args) {
           throw new Error("tabs.restore requires the sessions API, which Firefox for Android does not implement");
         }
         const closed = await browser.sessions.getRecentlyClosed({ maxResults: 10 });
+        const sidOf = (s) => s.sessionId ?? s.tab?.sessionId ?? null;
         const pick = args.sessionId
-          ? closed.find((s) => s.sessionId === args.sessionId)
+          ? closed.find((s) => sidOf(s) === args.sessionId)
           : closed[Number(args.index) || 0];
         if (!pick) throw new Error("no recently closed tab to restore");
-        const restored = await browser.sessions.restore(pick.sessionId);
-        return { restored: pick.sessionId, tab: restored?.tabId ?? null, windowId: restored?.windowId ?? null };
+        const sessionId = sidOf(pick);
+        if (!sessionId) throw new Error("closed session has no session id");
+        const restored = await browser.sessions.restore(sessionId);
+        const restoredTab = restored?.tab || (restored?.window?.tabs && restored.window.tabs[0]) || null;
+        return { restored: sessionId, tab: restoredTab?.id ?? null, windowId: restoredTab?.windowId ?? null, url: restoredTab?.url ?? null };
       }
       const tabs = await allTabs();
       return {
